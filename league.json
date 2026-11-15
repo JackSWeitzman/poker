@@ -10,7 +10,7 @@
       "preset": "Custom",
       "players": [
         { "name": "William", "place": 1, "rebuys": 0, "paid": 15, "prize": 52, "bounties": 0, "net": 37.5, "elims": 3, "preElims": 0, "postElims": 3, "hardElims": 3 },
-        { "name": "Jack", "place": 2, "rebuys": 0, "paid": 15, "prize": 38, "bounties": 0, "net": 22.5, "elims": 4, "preElims": 3, "postElims": 1, "hardElims": 1 },
+        { "name": "Jack", "place": 2, "rebuys": 0, "paid": 15, "prize": 38, "bounties": 0, "net": 22.5, "elims": 5, "preElims": 3, "postElims": 2, "hardElims": 2 },
         { "name": "Daithi", "place": 3, "rebuys": 0, "paid": 15, "prize": 15, "bounties": 0, "net": 0, "elims": 1, "preElims": 1, "postElims": 0, "hardElims": 0 },
         { "name": "Nick", "place": 4, "rebuys": 3, "paid": 37.5, "prize": 0, "bounties": 0, "net": -37.5, "elims": 0, "preElims": 0, "postElims": 0, "hardElims": 0 },
         { "name": "Ruairc", "place": 5, "rebuys": 1, "paid": 22.5, "prize": 0, "bounties": 0, "net": -22.5, "elims": 0, "preElims": 0, "postElims": 0, "hardElims": 0 }
@@ -73,7 +73,7 @@
         { "name": "Ruairc", "place": 1, "rebuys": 1, "paid": 22.5, "prize": 82.5, "bounties": 0, "net": 60, "elims": 6, "preElims": 3, "postElims": 3, "hardElims": 3 },
         { "name": "Nick", "place": 2, "rebuys": 0, "paid": 15, "prize": 45, "bounties": 0, "net": 30, "elims": 0, "preElims": 0, "postElims": 0, "hardElims": 0 },
         { "name": "Cian", "place": 3, "rebuys": 1, "paid": 22.5, "prize": 15, "bounties": 0, "net": -7.5, "elims": 3, "preElims": 1, "postElims": 2, "hardElims": 2 },
-        { "name": "Jack", "place": 4, "rebuys": 2, "paid": 30, "prize": 0, "bounties": 0, "net": -30, "elims": 1, "preElims": 1, "postElims": 0, "hardElims": 0 },
+        { "name": "Jack", "place": 4, "rebuys": 2, "paid": 30, "prize": 0, "bounties": 0, "net": -30, "elims": 2, "preElims": 1, "postElims": 1, "hardElims": 1 },
         { "name": "Daithi", "place": 5, "rebuys": 0, "paid": 15, "prize": 0, "bounties": 0, "net": -15, "elims": 1, "preElims": 1, "postElims": 0, "hardElims": 0 },
         { "name": "Nurley", "place": 6, "rebuys": 3, "paid": 37.5, "prize": 0, "bounties": 0, "net": -37.5, "elims": 1, "preElims": 1, "postElims": 0, "hardElims": 0 }
       ],
@@ -145,7 +145,7 @@
         { "name": "Ruairc", "place": 2, "rebuys": 0, "paid": 15, "prize": 32, "bounties": 0, "net": 17, "elims": 2, "preElims": 1, "postElims": 1, "hardElims": 1 },
         { "name": "Nick", "place": 3, "rebuys": 1, "paid": 22.5, "prize": 15, "bounties": 0, "net": -7.5, "elims": 1, "preElims": 0, "postElims": 1, "hardElims": 1 },
         { "name": "William", "place": 4, "rebuys": 1, "paid": 22.5, "prize": 0, "bounties": 0, "net": -22.5, "elims": 0, "preElims": 0, "postElims": 0, "hardElims": 0 },
-        { "name": "Jack", "place": 5, "rebuys": 0, "paid": 15, "prize": 0, "bounties": 0, "net": -15, "elims": 0, "preElims": 0, "postElims": 0, "hardElims": 0 },
+        { "name": "Jack", "place": 5, "rebuys": 0, "paid": 15, "prize": 0, "bounties": 0, "net": -15, "elims": 1, "preElims": 0, "postElims": 1, "hardElims": 1 },
         { "name": "Cian", "place": 6, "rebuys": 0, "paid": 15, "prize": 0, "bounties": 0, "net": -15, "elims": 0, "preElims": 0, "postElims": 0, "hardElims": 0 }
       ],
       "awards": [],
@@ -197,7 +197,7 @@
       "date": "2026-11-01",
       "preset": "Custom",
       "players": [
-        { "name": "Jack", "place": 1, "rebuys": 0, "paid": 15, "prize": 51.5, "bounties": 10.5, "net": 47, "elims": 3, "preElims": 0, "postElims": 3, "hardElims": 3 },
+        { "name": "Jack", "place": 1, "rebuys": 0, "paid": 15, "prize": 51.5, "bounties": 10.5, "net": 47, "elims": 4, "preElims": 0, "postElims": 4, "hardElims": 4 },
         { "name": "Cian", "place": 2, "rebuys": 1, "paid": 22.5, "prize": 28, "bounties": 0, "net": 5.5, "elims": 3, "preElims": 1, "postElims": 2, "hardElims": 2 },
         { "name": "Daithi", "place": 3, "rebuys": 0, "paid": 15, "prize": 15, "bounties": 0, "net": 0, "elims": 0, "preElims": 0, "postElims": 0, "hardElims": 0 },
         { "name": "Nick", "place": 4, "rebuys": 0, "paid": 15, "prize": 0, "bounties": 0, "net": -15, "elims": 0, "preElims": 0, "postElims": 0, "hardElims": 0 },
@@ -262,7 +262,7 @@
         { "name": "Oisin", "place": 3, "rebuys": 0, "paid": 15, "prize": 17.5, "bounties": 0, "net": 2.5, "elims": 0, "preElims": 0, "postElims": 0, "hardElims": 0 },
         { "name": "Cian", "place": 4, "rebuys": 2, "paid": 30, "prize": 0, "bounties": 0, "net": -30, "elims": 1, "preElims": 0, "postElims": 1, "hardElims": 1 },
         { "name": "Ruairc", "place": 5, "rebuys": 2, "paid": 30, "prize": 0, "bounties": 0, "net": -30, "elims": 1, "preElims": 1, "postElims": 0, "hardElims": 0 },
-        { "name": "Jack", "place": 6, "rebuys": 0, "paid": 15, "prize": 0, "bounties": 0, "net": -15, "elims": 1, "preElims": 1, "postElims": 0, "hardElims": 0 }
+        { "name": "Jack", "place": 6, "rebuys": 0, "paid": 15, "prize": 0, "bounties": 0, "net": -15, "elims": 2, "preElims": 1, "postElims": 1, "hardElims": 1 }
       ],
       "awards": [],
       "startedAt": "2026-11-08T20:57:58.510Z",
@@ -313,6 +313,84 @@
         { "type": "bust", "at": 1794177611197, "lvl": 7, "blinds": "2000/4000", "p": "Cian", "by": ["Nurley"], "hard": true },
         { "type": "bust", "at": 1794178606612, "lvl": 8, "blinds": "3000/6000", "p": "Oisin", "by": ["Nurley"], "hard": true },
         { "type": "bust", "at": 1794178610758, "lvl": 8, "blinds": "3000/6000", "p": "Daithi", "by": ["Nurley"], "hard": true }
+      ]
+    },
+    {
+      "date": "2026-11-15",
+      "preset": "Custom",
+      "players": [
+        { "name": "Patrick", "place": 1, "rebuys": 0, "paid": 15, "prize": 100, "bounties": 0, "net": 85, "elims": 5, "preElims": 2, "postElims": 3, "hardElims": 3 },
+        { "name": "Nurley", "place": 2, "rebuys": 1, "paid": 22.5, "prize": 65, "bounties": 0, "net": 42.5, "elims": 5, "preElims": 2, "postElims": 3, "hardElims": 3 },
+        { "name": "Ruairc", "place": 3, "rebuys": 0, "paid": 15, "prize": 30, "bounties": 0, "net": 15, "elims": 5, "preElims": 4, "postElims": 1, "hardElims": 1 },
+        { "name": "Darragh", "place": 4, "rebuys": 2, "paid": 30, "prize": 0, "bounties": 0, "net": -30, "elims": 0, "preElims": 0, "postElims": 0, "hardElims": 0 },
+        { "name": "Cian", "place": 5, "rebuys": 1, "paid": 22.5, "prize": 0, "bounties": 0, "net": -22.5, "elims": 1, "preElims": 1, "postElims": 0, "hardElims": 0 },
+        { "name": "Oisin", "place": 6, "rebuys": 2, "paid": 30, "prize": 0, "bounties": 0, "net": -30, "elims": 0, "preElims": 0, "postElims": 0, "hardElims": 0 },
+        { "name": "Daithi", "place": 7, "rebuys": 2, "paid": 30, "prize": 0, "bounties": 0, "net": -30, "elims": 1, "preElims": 1, "postElims": 0, "hardElims": 0 },
+        { "name": "Jack", "place": 8, "rebuys": 2, "paid": 30, "prize": 0, "bounties": 0, "net": -30, "elims": 1, "preElims": 0, "postElims": 1, "hardElims": 1 }
+      ],
+      "awards": [],
+      "startedAt": "2026-11-14T22:00:44.036Z",
+      "endedAt": "2026-11-15T00:45:52.358Z",
+      "durationMin": 165,
+      "entries": 18,
+      "prizePool": 195,
+      "bountyPool": 0,
+      "bountyEnvelopes": [0, 0, 0, 0, 0, 0, 0],
+      "settings": {
+        "buy": 15,
+        "re": 7.5,
+        "bBuy": 0,
+        "bRe": 0,
+        "third": 30,
+        "split": 60.5,
+        "min": 5,
+        "stack": 20000,
+        "maxRe": 1,
+        "reUnl": true
+      },
+      "structure": [
+        "100/200", "200/400", "300/600", "400/800", "Break",
+        "500/1000", "1000/2000", "2000/4000", "3000/6000", "4000/8000",
+        "5000/10000", "10000/20000", "15000/30000", "20000/40000",
+        "30000/60000", "40000/80000", "50000/100000"
+      ],
+      "events": [
+        { "type": "join", "at": 1794693567496, "lvl": 1, "blinds": "100/200", "p": "Jack" },
+        { "type": "join", "at": 1794693570461, "lvl": 1, "blinds": "100/200", "p": "Nurley" },
+        { "type": "join", "at": 1794693572174, "lvl": 1, "blinds": "100/200", "p": "Darragh" },
+        { "type": "join", "at": 1794693573287, "lvl": 1, "blinds": "100/200", "p": "Oisin" },
+        { "type": "join", "at": 1794693574082, "lvl": 1, "blinds": "100/200", "p": "Ruairc" },
+        { "type": "join", "at": 1794693575868, "lvl": 1, "blinds": "100/200", "p": "Cian" },
+        { "type": "join", "at": 1794693578208, "lvl": 1, "blinds": "100/200", "p": "Patrick" },
+        { "type": "join", "at": 1794693581201, "lvl": 1, "blinds": "100/200", "p": "Daithi" },
+        { "type": "bust", "at": 1794694037104, "lvl": 1, "blinds": "100/200", "p": "Oisin", "by": ["Daithi"], "hard": false },
+        { "type": "rebuy", "at": 1794694038522, "lvl": 1, "blinds": "100/200", "p": "Oisin", "n": 1 },
+        { "type": "bust", "at": 1794694731231, "lvl": 2, "blinds": "200/400", "p": "Cian", "by": ["Ruairc"], "hard": false },
+        { "type": "rebuy", "at": 1794694732495, "lvl": 2, "blinds": "200/400", "p": "Cian", "n": 1 },
+        { "type": "bust", "at": 1794695018063, "lvl": 2, "blinds": "200/400", "p": "Nurley", "by": ["Cian"], "hard": false },
+        { "type": "rebuy", "at": 1794695019278, "lvl": 2, "blinds": "200/400", "p": "Nurley", "n": 1 },
+        { "type": "bust", "at": 1794695547164, "lvl": 3, "blinds": "300/600", "p": "Darragh", "by": ["Ruairc"], "hard": false },
+        { "type": "rebuy", "at": 1794695548201, "lvl": 3, "blinds": "300/600", "p": "Darragh", "n": 1 },
+        { "type": "bust", "at": 1794695667427, "lvl": 3, "blinds": "300/600", "p": "Oisin", "by": ["Nurley"], "hard": false },
+        { "type": "rebuy", "at": 1794695668895, "lvl": 3, "blinds": "300/600", "p": "Oisin", "n": 2 },
+        { "type": "bust", "at": 1794695857779, "lvl": 3, "blinds": "300/600", "p": "Darragh", "by": ["Nurley"], "hard": false },
+        { "type": "rebuy", "at": 1794695858629, "lvl": 3, "blinds": "300/600", "p": "Darragh", "n": 2 },
+        { "type": "bust", "at": 1794696703000, "lvl": 4, "blinds": "400/800", "p": "Daithi", "by": ["Ruairc"], "hard": false },
+        { "type": "bust", "at": 1794696706098, "lvl": 4, "blinds": "400/800", "p": "Jack", "by": ["Ruairc"], "hard": false },
+        { "type": "rebuy", "at": 1794696707165, "lvl": 4, "blinds": "400/800", "p": "Jack", "n": 1 },
+        { "type": "rebuy", "at": 1794696708249, "lvl": 4, "blinds": "400/800", "p": "Daithi", "n": 1 },
+        { "type": "bust", "at": 1794697541652, "lvl": null, "blinds": "break", "p": "Jack", "by": ["Patrick"], "hard": false },
+        { "type": "rebuy", "at": 1794697542919, "lvl": null, "blinds": "break", "p": "Jack", "n": 2 },
+        { "type": "bust", "at": 1794697585549, "lvl": null, "blinds": "break", "p": "Daithi", "by": ["Patrick"], "hard": false },
+        { "type": "rebuy", "at": 1794697586765, "lvl": null, "blinds": "break", "p": "Daithi", "n": 2 },
+        { "type": "rebuysClosed", "at": 1794697789170, "lvl": null, "blinds": "break", "bounties": 7 },
+        { "type": "bust", "at": 1794697906932, "lvl": 5, "blinds": "500/1000", "p": "Jack", "by": ["Nurley"], "hard": true },
+        { "type": "bust", "at": 1794698170078, "lvl": 5, "blinds": "500/1000", "p": "Daithi", "by": ["Ruairc"], "hard": true },
+        { "type": "bust", "at": 1794701664327, "lvl": 9, "blinds": "4000/8000", "p": "Oisin", "by": ["Nurley"], "hard": true },
+        { "type": "bust", "at": 1794702805479, "lvl": 10, "blinds": "5000/10000", "p": "Cian", "by": ["Patrick"], "hard": true },
+        { "type": "bust", "at": 1794703141176, "lvl": 10, "blinds": "5000/10000", "p": "Darragh", "by": ["Patrick"], "hard": true },
+        { "type": "bust", "at": 1794703262842, "lvl": 11, "blinds": "10000/20000", "p": "Ruairc", "by": ["Nurley"], "hard": true },
+        { "type": "bust", "at": 1794703552358, "lvl": 11, "blinds": "10000/20000", "p": "Nurley", "by": ["Patrick"], "hard": true }
       ]
     }
   ]
