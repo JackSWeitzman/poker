@@ -3,6 +3,7 @@
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const playerLink=n=>'<a href="player.html?name='+encodeURIComponent(n)+'">'+esc(n)+'</a>';
 const m=v=>(v<0?"−":"")+"€"+Math.abs(v).toFixed(2),f=v=>+v.toFixed(2),sg=v=>(v>=0?"+":"")+m(v);
+function placePts(pl,n){return pl===1?n+5:pl===2?n+2:pl===3?n:n-pl}
 function build(D){
   const al={};for(const k in D.aliases||{})(D.aliases[k]||[]).forEach(a=>al[a.toLowerCase()]=k);
   const id=n=>al[n.toLowerCase()]||n,P={},games=[];
