@@ -10,7 +10,7 @@ main{max-width:1000px;margin:0 auto}a{color:var(--gold)}h1,h2{font-family:Georgi
 .mut{color:var(--mut)}.sm{font-size:13px}.pos{color:#6fe3a0}.neg{color:#ff8b82}
 .controls{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
 label{display:grid;gap:6px;color:var(--mut);font-size:13px}
-select,button{background:#05241a;color:var(--tx);border:1px solid var(--line);border-radius:7px;padding:10px;font:inherit;min-width:0}
+select,button{background:#05241a;color:var(--tx);border:1px solid var(--line);border-radius:7px;padding:10px;font:inherit;min-width:0}select{display:block;width:100%;min-height:48px;appearance:auto;cursor:pointer}
 button{cursor:pointer;color:var(--gold);font-weight:700}
 .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
 .metric{background:#05241a;border:1px solid #14543d;border-radius:9px;padding:11px;min-width:0}
@@ -21,8 +21,8 @@ button{cursor:pointer;color:var(--gold);font-weight:700}
 </style><link rel="stylesheet" href="theme.css?v=1"></head><body><main>
 <div class="top"><a href="index.html">← Back to league</a><div style="display:flex;gap:14px;flex-wrap:wrap"><a href="seasons.html">Seasons & history</a><a href="poker-night.html">Tournament tool →</a></div></div>
 <section class="panel"><h1>Head-to-head</h1><p class="mut sm">Compare two players across tournaments where they both competed.</p><div class="controls">
-<label>Player one<select id="player-a"></select></label><label>Player two<select id="player-b"></select></label><button id="compare">Compare</button>
-</div></section><div id="app"><section class="panel mut">Loading league history…</section></div>
+<label>Player one<select id="player-a" aria-label="Select first player"><option value="">Loading players…</option></select></label><label>Player two<select id="player-b" aria-label="Select second player"><option value="">Loading players…</option></select></label><button id="compare">Compare</button>
+</div><p id="load-status" class="mut sm" role="status" aria-live="polite">Loading player list…</p></section><div id="app"><section class="panel mut">Loading league history…</section></div>
 </main><script>
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money=v=>(v<0?'−':'')+'€'+Math.abs(v).toFixed(2),signed=v=>(v>=0?'+':'')+money(v),fixed=v=>(Number(v)||0).toFixed(2);
@@ -35,14 +35,15 @@ function load(D){
   const field=(G.players||[]).length,rows=(G.players||[]).map(p=>{const name=canonical(p.name),awards=(G.awards||[]).filter(a=>canonical(a.player)===name).reduce((s,a)=>s+(Number(a.points)||0),0);return{...p,name,points:pointsFor(Number(p.place),field)+(Number(p.hardElims)||0)+1+awards}});
   return{...G,rows};
  });
- const names=[...new Set(games.flatMap(G=>G.rows.map(p=>p.name)))].sort((a,b)=>a.localeCompare(b));
- const aSel=$('#player-a'),bSel=$('#player-b');
- const opts=names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');
- aSel.innerHTML=opts;bSel.innerHTML=opts;
+ const names=[...new Set(games.flatMap(G=>G.rows.map(p=>p.name)))].filter(Boolean).sort((a,b)=>a.localeCompare(b));
+ const aSel=$('#player-a'),bSel=$('#player-b'),status=$('#load-status');
+ if(!aSel||!bSel)throw new Error('Player selectors could not be found on this page.');
  const params=new URLSearchParams(location.search),requestedA=params.get('a'),requestedB=params.get('b');
- if(names.includes(requestedA))aSel.value=requestedA;
- if(names.includes(requestedB))bSel.value=requestedB;
- else if(names.length>1)bSel.selectedIndex=1;
+ const fill=(sel,label,preferred)=>{sel.replaceChildren(new Option(label,''));names.forEach(name=>sel.add(new Option(name,name)));if(names.includes(preferred))sel.value=preferred;else if(names.length)sel.value=names[0]};
+ fill(aSel,'Choose player one',requestedA);
+ fill(bSel,'Choose player two',requestedB&&requestedB!==aSel.value?requestedB:(names.find(n=>n!==aSel.value)||''));
+ if(status)status.textContent=names.length?names.length+' players available. Choose two players to compare.':'No players were found in league.json.';
+ if(!names.length){$('#app').innerHTML='<section class="panel mut">No player records were found in the league data.</section>';return;}
  function compare(){
   const a=aSel.value,b=bSel.value;
   if(!a||!b||a===b){$('#app').innerHTML='<section class="panel mut">Choose two different players to compare.</section>';return}
@@ -84,5 +85,5 @@ function load(D){
  $('#compare').addEventListener('click',compare);aSel.addEventListener('change',compare);bSel.addEventListener('change',compare);
  compare();
 }
-fetch('league.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error();return r.json()}).then(load).catch(()=>{$('#app').innerHTML='<section class="panel mut">Could not load league.json. Open this page through the published GitHub Pages site.</section>'});
+fetch('league.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('League data request failed');return r.json()}).then(load).catch(()=>{$('#load-status').textContent='Could not load the player list.';$('#app').innerHTML='<section class="panel mut">Could not load league.json. Refresh the page or open it through the published GitHub Pages site.</section>'});
 </script></body></html>
