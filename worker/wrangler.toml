@@ -15,6 +15,10 @@ GITHUB_OWNER = "JackSWeitzman"
 GITHUB_REPO = "poker"
 GITHUB_BASE_BRANCH = "main"
 ALLOWED_ORIGIN = "https://jacksweitzman.github.io"
+ADMIN_EMAILS = "jacksamw9@gmail.com"
+CF_ACCESS_AUD = "08a57239a9bfb1f3a1041351b8370f0f46d252590f175fcc9df6f123a20b7761"
+CF_ACCESS_TEAM_DOMAIN = "https://jolly-grass-c5ed.cloudflareaccess.com"
+TURNSTILE_HOSTNAME = "jacksweitzman.github.io"
 
 [assets]
 directory = "./public"
