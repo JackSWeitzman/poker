@@ -127,10 +127,10 @@ test("accepts optional tournament deal and payout metadata", () => {
 
 test("ICM deal helper uses chip counts and the remaining payout schedule", () => {
   const html = readFileSync(new URL("../../poker-night.html", import.meta.url), "utf8");
-  const script = html.match(/<script>([\\s\\S]*?)<\\/script>/i)?.[1];
+  const script = html.match(/<script>([\s\S]*?)<\/script>/i)?.[1];
   assert.ok(script, "tournament application script should exist");
-  const popcount = script.match(/function popcount\\([^\\n]+/);
-  const icm = script.match(/function icmEquities\\([^\\n]+/);
+  const popcount = script.match(/function popcount\([^\n]+/);
+  const icm = script.match(/function icmEquities\([^\n]+/);
   assert.ok(popcount && icm, "ICM calculation helpers should exist");
   const calculate = new Function(popcount[0] + ";" + icm[0] + "; return icmEquities;")();
   const headsUp = calculate([80, 20], [70, 30]);
