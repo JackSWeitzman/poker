@@ -67,8 +67,8 @@ will be blocked before they reach the Worker.
 
 Cloudflare supports Access on a Worker, a `workers.dev` hostname, a
 custom domain, or a specific path. The Worker independently validates the
-Cloudflare Access JWT on every administrative API request, so Access at
-the edge is not the only check.
+Cloudflare Access JWT before serving the dashboard and on every
+administrative API request, so Access at the edge is not the only check.
 
 Configure Worker variables:
 
