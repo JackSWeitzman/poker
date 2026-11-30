@@ -50,15 +50,15 @@ function load(D){
   const meetings=games.filter(G=>G.rows.some(p=>p.name===a)&&G.rows.some(p=>p.name===b)).sort((x,y)=>x.date.localeCompare(y.date));
   if(!meetings.length){$('#app').innerHTML='<section class="panel mut">These players have not appeared in the same recorded tournament.</section>';return}
   const totals={a:{wins:0,points:0,net:0,paid:0,finish:0,elims:0},b:{wins:0,points:0,net:0,paid:0,finish:0,elims:0}};
-  let aKnockouts=0,bKnockouts=0,ties=0;
+  let aKnockouts=0,bKnockouts=0,aHardKnockouts=0,bHardKnockouts=0,ties=0;
   const rows=meetings.map(G=>{
    const pa=G.rows.find(p=>p.name===a),pb=G.rows.find(p=>p.name===b);
    for(const [key,p] of [['a',pa],['b',pb]]){const t=totals[key];t.points+=p.points;t.net+=Number(p.net)||0;t.paid+=Number(p.paid)||0;t.finish+=Number(p.place)||0;t.elims+=Number(p.elims)||0}
    let winner;if(pa.place<pb.place){winner='a';totals.a.wins++}else if(pb.place<pa.place){winner='b';totals.b.wins++}else{winner='tie';ties++}
    (G.events||[]).filter(e=>e.type==='bust'&&Array.isArray(e.by)).forEach(e=>{
-    const loser=canonical(e.p),killers=e.by.map(canonical);
-    if(loser===a&&killers.includes(b))bKnockouts+=1/killers.length;
-    if(loser===b&&killers.includes(a))aKnockouts+=1/killers.length;
+    const loser=canonical(e.p),killers=[...new Set(e.by.map(canonical).filter(Boolean))],credit=killers.length?1/killers.length:0;
+    if(loser===a&&killers.includes(b)){bKnockouts+=credit;if(e.hard)bHardKnockouts+=credit;}
+    if(loser===b&&killers.includes(a)){aKnockouts+=credit;if(e.hard)aHardKnockouts+=credit;}
    });
    return'<tr><td>'+esc(dateLabel(G.date||''))+'</td><td class="n">'+pa.place+' / '+pa.points.toFixed(2)+'</td><td class="n">'+pb.place+' / '+pb.points.toFixed(2)+'</td><td>'+(winner==='a'?'<b>'+esc(a)+'</b>':winner==='b'?'<b>'+esc(b)+'</b>':'<span class="mut">Same finish</span>')+'</td><td class="n '+(pa.net>=0?'pos':'neg')+'">'+signed(Number(pa.net)||0)+'</td><td class="n '+(pb.net>=0?'pos':'neg')+'">'+signed(Number(pb.net)||0)+'</td></tr>';
   }).join('');
@@ -78,7 +78,7 @@ function load(D){
    [esc(b)+' · eliminations',fixed(tb.elims)]
   ];
   $('#app').innerHTML='<section class="panel"><div class="duel"><div class="name">'+esc(a)+'</div><div class="versus">VERSUS<br><span class="sm">'+n+' shared tournaments</span></div><div class="name">'+esc(b)+'</div></div><div class="metrics">'+metrics.map(x=>'<div class="metric"><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'</div></div>').join('')+'</div></section>'+
-  '<section class="panel"><h2>Direct knockouts</h2><p class="mut sm">Based on recorded bust events in tournaments both players entered. Shared knockouts are split between the credited players.</p><div class="metrics"><div class="metric"><div class="k">'+esc(a)+' knocked out '+esc(b)+'</div><div class="v">'+fixed(aKnockouts)+'</div></div><div class="metric"><div class="k">'+esc(b)+' knocked out '+esc(a)+'</div><div class="v">'+fixed(bKnockouts)+'</div></div></div></section>'+
+  '<section class="panel"><h2>Direct knockouts</h2><p class="mut sm">Based on recorded bust events in tournaments both players entered. Shared knockouts are split between the credited players. Hard knockouts are a subset, counted only when the event explicitly carries the hard flag; older event histories may be incomplete.</p><div class="metrics"><div class="metric"><div class="k">'+esc(a)+' eliminated '+esc(b)+'</div><div class="v">'+fixed(aKnockouts)+'</div><div class="sub">'+fixed(aHardKnockouts)+' hard eliminations</div></div><div class="metric"><div class="k">'+esc(b)+' eliminated '+esc(a)+'</div><div class="v">'+fixed(bKnockouts)+'</div><div class="sub">'+fixed(bHardKnockouts)+' hard eliminations</div></div></div></section>'+
   '<section class="panel"><h2>Shared tournament history</h2><div class="scroll"><table><thead><tr><th>Date</th><th class="n">'+esc(a)+' · finish / points</th><th class="n">'+esc(b)+' · finish / points</th><th>Better finish</th><th class="n">'+esc(a)+' · net</th><th class="n">'+esc(b)+' · net</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="mut sm">Head-to-head wins are determined by finishing position in tournaments both players entered. Points use the league's current scoring formula. Financial results are the recorded values.</p></section>';
   history.replaceState(null,'','?a='+encodeURIComponent(a)+'&b='+encodeURIComponent(b));
  }
