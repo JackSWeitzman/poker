@@ -363,10 +363,10 @@ function constantTimeEqual(a, b) {
 
 async function readJsonBody(request) {
   const contentLength = Number(request.headers.get("Content-Length") || 0);
-  if (contentLength > MAX_BODY_BYTES) fail("Tournament export is too large.", 413);
+  if (contentLength > MAX_BODY_BYTES) fail("Request body is too large.", 413);
   const text = await request.text();
   if (new TextEncoder().encode(text).byteLength > MAX_BODY_BYTES) {
-    fail("Tournament export is too large.", 413);
+    fail("Request body is too large.", 413);
   }
   try { return JSON.parse(text); }
   catch { fail("Request body must contain valid JSON."); }
