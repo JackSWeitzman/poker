@@ -59,6 +59,23 @@ export default {
         if (authError) return json({ error: authError }, 401, origin, allowedOrigin);
       }
 
+      if ((path === "/admin/league" && request.method === "GET") ||
+          (path === "/admin/aliases" && request.method === "POST")) {
+        const authError = await authenticateAdmin(request, env);
+        if (authError) return json({ error: authError }, 401, origin, allowedOrigin);
+      }
+
+      if (path === "/admin/league" && request.method === "GET") {
+        const { league } = await getLeague(env);
+        const players = [...new Set(league.games.flatMap(game =>
+          (game.players || []).map(player => String(player.name || "").trim()).filter(Boolean)
+        ))].sort((a, b) => a.localeCompare(b));
+        return json({ players, aliases: league.aliases || {} }, 200, origin, allowedOrigin);
+      }
+      if (path === "/admin/aliases" && request.method === "POST") {
+        return await proposeAliasUpdate(request, env, origin, allowedOrigin);
+      }
+
       if (path === "/pending" && request.method === "GET") {
         return await listPending(env, origin, allowedOrigin);
       }
@@ -715,6 +732,92 @@ async function submitTournament(request, env, origin, allowedOrigin) {
       await queueRequest(env, "release", { claimId }).catch(() => {});
     }
   }
+}
+
+async function proposeAliasUpdate(request, env, origin, allowedOrigin) {
+  const body = await readJsonBody(request);
+  const aliases = body?.aliases;
+  if (!aliases || typeof aliases !== "object" || Array.isArray(aliases)) {
+    return json({ error: "Aliases must be supplied as a player-to-aliases object." }, 400, origin, allowedOrigin);
+  }
+
+  const { base } = repository(env);
+  const baseRef = await github(env, `/git/ref/heads/${encodeGitRef(base)}`);
+  const { league, sha: leagueSha } = await getLeague(env, baseRef.object.sha);
+  const knownPlayers = new Set(league.games.flatMap(game =>
+    (game.players || []).map(player => String(player.name || "").trim()).filter(Boolean)
+  ));
+  const cleanAliases = {};
+  const claimed = new Map();
+
+  for (const [canonicalRaw, values] of Object.entries(aliases)) {
+    const canonical = canonicalRaw.trim();
+    if (!knownPlayers.has(canonical)) {
+      return json({ error: `Unknown canonical player: ${canonicalRaw}` }, 400, origin, allowedOrigin);
+    }
+    if (!Array.isArray(values)) {
+      return json({ error: `Aliases for ${canonical} must be an array.` }, 400, origin, allowedOrigin);
+    }
+    const unique = [];
+    for (const raw of values) {
+      if (typeof raw !== "string" || !raw.trim() || raw.trim().length > 50) {
+        return json({ error: `An alias for ${canonical} is empty or too long.` }, 400, origin, allowedOrigin);
+      }
+      const alias = raw.trim();
+      const key = alias.toLocaleLowerCase();
+      if (alias.toLocaleLowerCase() === canonical.toLocaleLowerCase()) {
+        return json({ error: `An alias cannot be identical to its canonical name (${canonical}).` }, 400, origin, allowedOrigin);
+      }
+      if (claimed.has(key) && claimed.get(key) !== canonical) {
+        return json({ error: `The alias "${alias}" is assigned to more than one player.` }, 400, origin, allowedOrigin);
+      }
+      if (knownPlayers.has(alias) && alias !== canonical) {
+        return json({ error: `"${alias}" is already a canonical player name.` }, 400, origin, allowedOrigin);
+      }
+      claimed.set(key, canonical);
+      if (!unique.some(item => item.toLocaleLowerCase() === key)) unique.push(alias);
+    }
+    if (unique.length) cleanAliases[canonical] = unique;
+  }
+
+  league.aliases = cleanAliases;
+  const branch = `admin/player-aliases-${Date.now()}`;
+  await github(env, "/git/refs", {
+    method: "POST",
+    body: JSON.stringify({ ref: `refs/heads/${branch}`, sha: baseRef.object.sha })
+  });
+  await github(env, "/contents/league.json", {
+    method: "PUT",
+    body: JSON.stringify({
+      message: "Update league player aliases",
+      content: encodeBase64Utf8(`${JSON.stringify(league, null, 2)}\\n`),
+      sha: leagueSha,
+      branch
+    })
+  });
+  const pullRequest = await github(env, "/pulls", {
+    method: "POST",
+    body: JSON.stringify({
+      title: "Update player aliases",
+      head: branch,
+      base,
+      body: [
+        "## Player identity update",
+        "",
+        "Update the league alias map so historical tournament entries can be grouped under the correct player profiles.",
+        "",
+        "No tournament results, event histories, or financial figures are changed.",
+        "",
+        "Please review the proposed player-to-alias mappings before merging."
+      ].join("\\n"),
+      maintainer_can_modify: false
+    })
+  });
+  return json({
+    ok: true,
+    message: "Player alias changes have been submitted for review.",
+    pullRequest: { number: pullRequest.number, url: pullRequest.html_url, title: pullRequest.title }
+  }, 201, origin, allowedOrigin);
 }
 
 async function verifyManagedPullRequest(pr, env) {
