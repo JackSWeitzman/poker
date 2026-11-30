@@ -56,8 +56,8 @@ function load(D){
    let winner;if(pa.place<pb.place){winner='a';totals.a.wins++}else if(pb.place<pa.place){winner='b';totals.b.wins++}else{winner='tie';ties++}
    (G.events||[]).filter(e=>e.type==='bust'&&Array.isArray(e.by)).forEach(e=>{
     const loser=canonical(e.p),killers=e.by.map(canonical);
-    if(loser===a&&killers.includes(b))bKnockouts+=1/killers.filter(k=>k===b).length;
-    if(loser===b&&killers.includes(a))aKnockouts+=1/killers.filter(k=>k===a).length;
+    if(loser===a&&killers.includes(b))bKnockouts+=1/killers.length;
+    if(loser===b&&killers.includes(a))aKnockouts+=1/killers.length;
    });
    return'<tr><td>'+esc(dateLabel(G.date||''))+'</td><td class="n">'+pa.place+' / '+pa.points.toFixed(2)+'</td><td class="n">'+pb.place+' / '+pb.points.toFixed(2)+'</td><td>'+(winner==='a'?'<b>'+esc(a)+'</b>':winner==='b'?'<b>'+esc(b)+'</b>':'<span class="mut">Same finish</span>')+'</td><td class="n '+(pa.net>=0?'pos':'neg')+'">'+signed(Number(pa.net)||0)+'</td><td class="n '+(pb.net>=0?'pos':'neg')+'">'+signed(Number(pb.net)||0)+'</td></tr>';
   }).join('');
