@@ -212,7 +212,7 @@ const fresh=()=>({cfg:{buy:15,re:7.5,bBuy:5,bRe:2.5,min:15,stack:100000,maxRe:1,
 let S,undo=[],AC,rt=[],bd=[],bsel=[],LC={k:'',v:[]},dealDraft=null,payoutDraft=[];
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
 function save(){if(SLAVE)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-S=Object.assign(fresh(),load()||{});S.cfg=Object.assign({},fresh().cfg,S.cfg);delete S.cfg.third;delete S.cfg.split;S.claims=S.claims||[];S.ev=S.ev||[];S.cid=S.cid||1;S.deal=S.deal||null;S.players.forEach(p=>{while(p.pd>0){S.claims.push({id:S.cid++,ks:[p.id],vic:''});p.pd--}});
+S=Object.assign(fresh(),load()||{});S.cfg=Object.assign({},fresh().cfg,S.cfg);S.claims=S.claims||[];S.ev=S.ev||[];S.cid=S.cid||1;S.deal=S.deal||null;S.players.forEach(p=>{while(p.pd>0){S.claims.push({id:S.cid++,ks:[p.id],vic:''});p.pd--}});
 function levels(){const k=S.cfg.struct+S.cfg.min;if(LC.k!==k){LC={k,v:S.cfg.struct.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{let m=l.match(/^break\s*(\d+)?/i);if(m)return{brk:1,min:+m[1]||10};m=l.match(/^(\d+)\s*\/\s*(\d+)\s*(\d+)?/);return m?{sb:+m[1],bb:+m[2],min:+m[3]||S.cfg.min}:null}).filter(Boolean)}}return LC.v}
 /* sound */
 function ac(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
@@ -236,8 +236,8 @@ const alive=()=>S.players.filter(p=>!p.out),reb=()=>S.players.reduce((a,p)=>a+p.
 const pool=()=>S.players.length*(S.cfg.buy-S.cfg.bBuy)+reb()*(S.cfg.re-S.cfg.bRe);
 const bpot=()=>S.players.length*S.cfg.bBuy+reb()*S.cfg.bRe;
 function suggestedPayouts(){const n=S.players.length,total=cents(pool());if(!n||!total)return[];const weights=n>=3?[50,30,20]:n===2?[65,35]:[100];return allocateCents(total,weights).map(v=>v/100)}
-function payouts(){return Array.isArray(S.cfg.payouts)&&S.cfg.payouts.length?S.cfg.payouts.map(v=>Math.max(0,Math.round(Number(v)*100)/100)):suggestedPayouts()}
-function payoutScheduleValid(){const schedule=payouts();return schedule.every(v=>Number.isFinite(v)&&v>=0)&&(!Array.isArray(S.cfg.payouts)||schedule.length<=S.players.length)&&cents(schedule.reduce((a,b)=>a+b,0))===cents(pool())}
+function payouts(){if(Array.isArray(S.cfg.payouts)&&S.cfg.payouts.length)return S.cfg.payouts.map(v=>Math.max(0,Math.round(Number(v)*100)/100));if(Number.isFinite(Number(S.cfg.third))||Number.isFinite(Number(S.cfg.split))){const P=pool(),n=S.players.length,t=n>=3?Math.min(Number(S.cfg.third)||0,P):0,R=P-t,s=n>=2?Math.round(R*(100-(Number(S.cfg.split)||0))/100):0;return[R-s,s,t]}return suggestedPayouts()}
+function payoutScheduleValid(){const schedule=payouts(),explicit=Array.isArray(S.cfg.payouts)&&S.cfg.payouts.length>0,legacy=Number.isFinite(Number(S.cfg.third))||Number.isFinite(Number(S.cfg.split));return(explicit||legacy)&&schedule.every(v=>Number.isFinite(v)&&v>=0)&&schedule.length<=S.players.length&&cents(schedule.reduce((a,b)=>a+b,0))===cents(pool())}
 
 function allocateCents(total,weights){const sum=weights.reduce((a,b)=>a+b,0);if(!sum)return weights.map(()=>0);const raw=weights.map(w=>total*w/sum),out=raw.map(Math.floor);let left=total-out.reduce((a,b)=>a+b,0);raw.map((v,i)=>[v-out[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,left).forEach(([,i])=>out[i]++);return out}
 function scalePayouts(schedule,total){const source=schedule.map(cents),sum=source.reduce((a,b)=>a+b,0);return allocateCents(cents(total),source.map(v=>sum?v:0)).map(v=>v/100)}
