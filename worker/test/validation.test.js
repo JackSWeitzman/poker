@@ -176,11 +176,27 @@ test("unconfigured cross-origin requests are rejected", async () => {
 });
 
 
-test("admin route serves the bundled dashboard asset", async () => {
-  let requestedPath = "";
+test("admin dashboard is not served without administrator authentication", async () => {
+  let assetRequested = false;
   const response = await worker.fetch(new Request("https://api.example.test/admin", {
     method: "GET"
   }), {
+    ASSETS: { fetch: async () => {
+      assetRequested = true;
+      return new Response("admin dashboard");
+    }}
+  });
+  assert.equal(response.status, 401);
+  assert.equal(assetRequested, false);
+});
+
+test("admin route serves the bundled dashboard asset after authentication", async () => {
+  let requestedPath = "";
+  const response = await worker.fetch(new Request("https://api.example.test/admin", {
+    method: "GET",
+    headers: { Authorization: "Bearer test-admin-key" }
+  }), {
+    ADMIN_API_KEY: "test-admin-key",
     ASSETS: { fetch: async request => {
       requestedPath = new URL(request.url).pathname;
       return new Response("admin dashboard", { status: 200 });
