@@ -406,10 +406,10 @@ body:has(.tournament-site-header) #app{width:min(1480px,100%);margin:0 auto;padd
 .site-nav{gap:4px}
 @media(max-width:650px){.site-nav{grid-template-columns:repeat(5,minmax(0,1fr))}.site-nav a{font-size:9px;padding:8px 2px}}
 .profile-hero .hero{align-items:center;gap:clamp(18px,3vw,30px)}
-.profile-hero .avatar{width:clamp(160px,20vw,224px);height:clamp(160px,20vw,224px);flex:none;border-radius:16px;overflow:hidden;border:1px solid rgba(228,189,112,.5);box-shadow:0 12px 34px rgba(0,0,0,.38),0 0 0 6px rgba(228,189,112,.08);font-size:54px}
+.profile-hero .avatar{width:clamp(176px,21vw,248px);height:clamp(176px,21vw,248px);flex:none;border-radius:16px;overflow:hidden;border:1px solid rgba(228,189,112,.5);box-shadow:0 12px 34px rgba(0,0,0,.38),0 0 0 6px rgba(228,189,112,.08);font-size:58px}
 .profile-hero .avatar img{display:block;width:100%;height:100%;object-fit:cover}
-@media(max-width:760px){.profile-hero .hero{align-items:flex-start}.profile-hero .avatar{width:clamp(132px,34vw,176px);height:clamp(132px,34vw,176px)}}
-@media(max-width:560px){.profile-hero .hero{gap:14px}.profile-hero .avatar{width:116px;height:116px;border-radius:12px;font-size:34px}.profile-hero .hero h1{font-size:30px!important}}
+@media(max-width:760px){.profile-hero .hero{align-items:flex-start}.profile-hero .avatar{width:clamp(144px,36vw,190px);height:clamp(144px,36vw,190px)}}
+@media(max-width:560px){.profile-hero .hero{gap:14px}.profile-hero .avatar{width:128px;height:128px;border-radius:12px;font-size:38px}.profile-hero .hero h1{font-size:30px!important}}
 .players-page{padding:clamp(18px,3vw,30px)}
 .players-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:18px 0}
 .players-search{width:min(100%,360px);padding:12px 14px;border:1px solid var(--stroke);border-radius:10px;background:#0d191f;color:#f0f3ef;font:inherit}
