@@ -233,3 +233,82 @@ body:has(.tournament-site-header) #app{width:min(1480px,100%);margin:0 auto;padd
  .tournament-intro~.grid .pl .acts{display:flex!important;grid-column:1/-1;justify-content:flex-start;flex-wrap:wrap;gap:6px}
  .tournament-intro~.grid .pl .acts button{display:inline-flex!important;min-height:32px;padding:6px 10px!important}
 }
+
+
+/* Tournament layout correction: stable field columns, readable actions and responsive setup. */
+body:has(.tournament-site-header) #app{min-width:0}
+.tournament-intro~.grid{min-width:0}
+.tournament-intro~.grid>.player-management{min-width:0;overflow:hidden}
+.tournament-intro~.grid .player-list-heading{min-width:0}
+.tournament-intro~.grid .player-list-heading h2{font-size:clamp(18px,2vw,24px)}
+.tournament-intro~.grid .pl{min-width:0;grid-template-columns:minmax(120px,1.4fr) minmax(54px,.75fr) minmax(65px,.8fr) minmax(48px,.6fr) minmax(58px,.7fr) minmax(58px,.7fr) minmax(62px,.7fr) minmax(205px,230px);gap:7px}
+.tournament-intro~.grid .pl>span{min-width:0}
+.tournament-intro~.grid .pl .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tournament-intro~.grid .pl .acts{display:flex;justify-content:flex-end;align-items:center;gap:5px;flex-wrap:wrap}
+.tournament-intro~.grid .pl .acts button{font-size:11px!important;line-height:1.2;min-height:32px;padding:6px 9px!important;white-space:nowrap}
+.tournament-intro~.grid .pl.hd .acts{display:none!important}
+.tournament-intro~.grid .pl.hd{align-items:end;line-height:1.25}
+.tournament-intro+.bar .host.bar{flex-wrap:wrap}
+.tournament-intro+.bar button{font-size:11px!important}
+.setup-workspace{min-width:0}
+.setup-content,.setup-preview{min-width:0}
+.setup-tabs button{min-width:0}
+.setup-tabs button span{white-space:nowrap}
+
+@media(max-width:1100px){
+  .tournament-intro~.grid{grid-template-columns:minmax(0,1fr)!important}
+  .tournament-intro~.grid .side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
+  .tournament-intro~.grid .side>.panel{min-width:0;margin:0}
+  .setup-workspace{grid-template-columns:minmax(0,1fr)}
+  .setup-preview{display:grid;grid-template-columns:1fr 1.5fr;column-gap:18px;align-items:center}
+  .setup-preview-top{grid-column:1/-1}
+  .setup-preview-main{padding:12px 0;border:0}
+  .setup-preview-grid{padding:12px 0}
+  .setup-preview-foot{grid-column:1/-1}
+}
+
+@media(max-width:900px){
+  .tournament-intro~.grid .pl{grid-template-columns:minmax(120px,1.3fr) repeat(3,minmax(52px,.6fr))!important;gap:8px}
+  .tournament-intro~.grid .pl.hd span:nth-child(5),
+  .tournament-intro~.grid .pl.hd span:nth-child(6),
+  .tournament-intro~.grid .pl.hd span:nth-child(7),
+  .tournament-intro~.grid .pl:not(.hd)>span:nth-child(5),
+  .tournament-intro~.grid .pl:not(.hd)>span:nth-child(6),
+  .tournament-intro~.grid .pl:not(.hd)>span:nth-child(7){display:none!important}
+  .tournament-intro~.grid .pl .acts{grid-column:1/-1;justify-content:flex-start;flex-wrap:wrap}
+  .tournament-intro~.grid .pl .acts button{font-size:11px!important;min-height:34px;padding:7px 10px!important}
+  .tournament-intro~.grid .pl.hd .acts{display:none!important}
+  .setup-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .setup-tabs button{min-height:42px}
+}
+
+@media(max-width:600px){
+  .tournament-site-header .site-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tournament-intro{gap:12px}
+  .tournament-intro h1{font-size:30px!important}
+  .tournament-intro+.bar{gap:9px}
+  .tournament-intro+.bar .tot{margin:0}
+  .tournament-intro+.bar .host.bar{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tournament-intro+.bar .host.bar button,.tournament-intro+.bar .host.bar a{min-width:0;text-align:center;justify-content:center}
+  .tournament-intro~.grid .side{grid-template-columns:minmax(0,1fr)}
+  .tournament-intro~.grid .pl{grid-template-columns:minmax(95px,1.2fr) repeat(3,minmax(42px,.6fr))!important;gap:5px;padding-left:2px;padding-right:2px}
+  .tournament-intro~.grid .pl.hd{font-size:9px;letter-spacing:0}
+  .tournament-intro~.grid .pl:not(.hd){font-size:12px}
+  .tournament-intro~.grid .pl .acts{gap:6px}
+  .tournament-intro~.grid .pl .acts button{font-size:11px!important;min-height:34px;padding:7px 9px!important}
+  .setup-head{align-items:flex-start;flex-direction:column}
+  .setup-live{white-space:normal}
+  .setup-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .setup-tabs button{padding:9px 5px!important;font-size:11px!important}
+  .setup-content{padding:15px;min-height:0}
+  .setup-section-title{align-items:flex-start;flex-direction:column;gap:8px;margin-bottom:16px}
+  .setup-fields{grid-template-columns:minmax(0,1fr)}
+  .setup-rebuy-limit{align-items:stretch;flex-direction:column;gap:10px}
+  .setup-preview{display:block}
+  .setup-preview-main{padding:18px 0}
+  .setup-preview-grid{padding:14px 0}
+  .setup-footer{align-items:stretch;flex-direction:column}
+  .setup-footer .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  .setup-footer .row button{min-width:0;padding-inline:8px!important}
+  .deal-player{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
