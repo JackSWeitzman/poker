@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Head-to-head · Poker League</title>
+<style>
+:root{--bg:#06231a;--panel:#0b3326;--line:#1f6a4e;--gold:#e3b94f;--tx:#f1f5ef;--mut:#86b39e}
+*{box-sizing:border-box}body{margin:0;padding:14px;min-height:100vh;color:var(--tx);font-family:"Trebuchet MS","Segoe UI",sans-serif;background:radial-gradient(ellipse at 50% -10%,#14604a,var(--bg) 65)}
+main{max-width:1000px;margin:0 auto}a{color:var(--gold)}h1,h2{font-family:Georgia,serif;color:var(--gold);margin:0 0 10px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.panel{background:rgba(7,38,28,.82);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.mut{color:var(--mut)}.sm{font-size:13px}.pos{color:#6fe3a0}.neg{color:#ff8b82}
+.controls{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
+label{display:grid;gap:6px;color:var(--mut);font-size:13px}
+select,button{background:#05241a;color:var(--tx);border:1px solid var(--line);border-radius:7px;padding:10px;font:inherit;min-width:0}
+button{cursor:pointer;color:var(--gold);font-weight:700}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.metric{background:#05241a;border:1px solid #14543d;border-radius:9px;padding:11px;min-width:0}
+.metric .k{font-size:12px;color:var(--mut)}.metric .v{font:700 clamp(18px,2.7vw,25px) Georgia,serif;color:var(--gold);margin-top:5px;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{padding:8px 6px;text-align:left;border-bottom:1px solid #14543d;white-space:nowrap}th{color:var(--mut);font-size:13px;font-weight:400}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.duel{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;text-align:center;margin-bottom:14px}.duel .name{font:700 clamp(20px,4vw,30px) Georgia,serif;color:var(--gold)}.versus{color:var(--mut);font-size:13px}
+@media(max-width:680px){.controls{grid-template-columns:1fr 1fr}.controls button{grid-column:1/-1}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body><main>
+<div class="top"><a href="index.html">← Back to league</a><div style="display:flex;gap:14px;flex-wrap:wrap"><a href="seasons.html">Seasons & history</a><a href="poker-night.html">Tournament tool →</a></div></div>
+<section class="panel"><h1>Head-to-head</h1><p class="mut sm">Compare two players across tournaments where they both competed.</p><div class="controls">
+<label>Player one<select id="player-a"></select></label><label>Player two<select id="player-b"></select></label><button id="compare">Compare</button>
+</div></section><div id="app"><section class="panel mut">Loading league history…</section></div>
+</main><script>
+const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=v=>(v<0?'−':'')+'€'+Math.abs(v).toFixed(2),signed=v=>(v>=0?'+':'')+money(v),fixed=v=>(Number(v)||0).toFixed(2);
+const pointsFor=(place,n)=>place===1?n+5:place===2?n+2:place===3?n:n-place;
+const dateLabel=s=>{const d=new Date(s+'T12:00:00');return Number.isNaN(d.getTime())?s:d.toLocaleDateString('en-IE',{day:'numeric',month:'short',year:'numeric'})};
+function load(D){
+ const aliases={};Object.keys(D.aliases||{}).forEach(k=>(D.aliases[k]||[]).forEach(a=>aliases[String(a).toLowerCase()]=k));
+ const canonical=n=>aliases[String(n||'').toLowerCase()]||n;
+ const games=(D.games||D.nights||[]).map(G=>{
+  const field=(G.players||[]).length,rows=(G.players||[]).map(p=>{const name=canonical(p.name),awards=(G.awards||[]).filter(a=>canonical(a.player)===name).reduce((s,a)=>s+(Number(a.points)||0),0);return{...p,name,points:pointsFor(Number(p.place),field)+(Number(p.hardElims)||0)+1+awards}});
+  return{...G,rows};
+ });
+ const names=[...new Set(games.flatMap(G=>G.rows.map(p=>p.name)))].sort((a,b)=>a.localeCompare(b));
+ const aSel=$('#player-a'),bSel=$('#player-b');
+ const opts=names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');
+ aSel.innerHTML=opts;bSel.innerHTML=opts;
+ const params=new URLSearchParams(location.search),requestedA=params.get('a'),requestedB=params.get('b');
+ if(names.includes(requestedA))aSel.value=requestedA;
+ if(names.includes(requestedB))bSel.value=requestedB;
+ else if(names.length>1)bSel.selectedIndex=1;
+ function compare(){
+  const a=aSel.value,b=bSel.value;
+  if(!a||!b||a===b){$('#app').innerHTML='<section class="panel mut">Choose two different players to compare.</section>';return}
+  const meetings=games.filter(G=>G.rows.some(p=>p.name===a)&&G.rows.some(p=>p.name===b)).sort((x,y)=>x.date.localeCompare(y.date));
+  if(!meetings.length){$('#app').innerHTML='<section class="panel mut">These players have not appeared in the same recorded tournament.</section>';return}
+  const totals={a:{wins:0,points:0,net:0,paid:0,finish:0,elims:0},b:{wins:0,points:0,net:0,paid:0,finish:0,elims:0}};
+  let aKnockouts=0,bKnockouts=0,ties=0;
+  const rows=meetings.map(G=>{
+   const pa=G.rows.find(p=>p.name===a),pb=G.rows.find(p=>p.name===b);
+   for(const [key,p] of [['a',pa],['b',pb]]){const t=totals[key];t.points+=p.points;t.net+=Number(p.net)||0;t.paid+=Number(p.paid)||0;t.finish+=Number(p.place)||0;t.elims+=Number(p.elims)||0}
+   let winner;if(pa.place<pb.place){winner='a';totals.a.wins++}else if(pb.place<pa.place){winner='b';totals.b.wins++}else{winner='tie';ties++}
+   (G.events||[]).filter(e=>e.type==='bust'&&Array.isArray(e.by)).forEach(e=>{
+    const loser=canonical(e.p),killers=e.by.map(canonical);
+    if(loser===a&&killers.includes(b))bKnockouts+=1/killers.length;
+    if(loser===b&&killers.includes(a))aKnockouts+=1/killers.length;
+   });
+   return'<tr><td>'+esc(dateLabel(G.date||''))+'</td><td class="n">'+pa.place+' / '+pa.points.toFixed(2)+'</td><td class="n">'+pb.place+' / '+pb.points.toFixed(2)+'</td><td>'+(winner==='a'?'<b>'+esc(a)+'</b>':winner==='b'?'<b>'+esc(b)+'</b>':'<span class="mut">Same finish</span>')+'</td><td class="n '+(pa.net>=0?'pos':'neg')+'">'+signed(Number(pa.net)||0)+'</td><td class="n '+(pb.net>=0?'pos':'neg')+'">'+signed(Number(pb.net)||0)+'</td></tr>';
+  }).join('');
+  const ta=totals.a,tb=totals.b,n=meetings.length;
+  const metrics=[
+   ['Shared tournaments',n+''],
+   [esc(a)+' · head-to-head wins',ta.wins+''],
+   [esc(b)+' · head-to-head wins',tb.wins+''],
+   ['Same finishing position',ties+''],
+   [esc(a)+' · average finish',fixed(ta.finish/n)],
+   [esc(b)+' · average finish',fixed(tb.finish/n)],
+   [esc(a)+' · net in shared games',signed(ta.net)],
+   [esc(b)+' · net in shared games',signed(tb.net)],
+   [esc(a)+' · ROI in shared games',(ta.paid?((ta.net/ta.paid)*100).toFixed(1)+'%':'–')],
+   [esc(b)+' · ROI in shared games',(tb.paid?((tb.net/tb.paid)*100).toFixed(1)+'%':'–')],
+   [esc(a)+' · eliminations',fixed(ta.elims)],
+   [esc(b)+' · eliminations',fixed(tb.elims)]
+  ];
+  $('#app').innerHTML='<section class="panel"><div class="duel"><div class="name">'+esc(a)+'</div><div class="versus">VERSUS<br><span class="sm">'+n+' shared tournaments</span></div><div class="name">'+esc(b)+'</div></div><div class="metrics">'+metrics.map(x=>'<div class="metric"><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'</div></div>').join('')+'</div></section>'+
+  '<section class="panel"><h2>Direct knockouts</h2><p class="mut sm">Based on recorded bust events in tournaments both players entered. Shared knockouts are split between the credited players.</p><div class="metrics"><div class="metric"><div class="k">'+esc(a)+' knocked out '+esc(b)+'</div><div class="v">'+fixed(aKnockouts)+'</div></div><div class="metric"><div class="k">'+esc(b)+' knocked out '+esc(a)+'</div><div class="v">'+fixed(bKnockouts)+'</div></div></div></section>'+
+  '<section class="panel"><h2>Shared tournament history</h2><div class="scroll"><table><thead><tr><th>Date</th><th class="n">'+esc(a)+' · finish / points</th><th class="n">'+esc(b)+' · finish / points</th><th>Better finish</th><th class="n">'+esc(a)+' · net</th><th class="n">'+esc(b)+' · net</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="mut sm">Head-to-head wins are determined by finishing position in tournaments both players entered. Points use the league's current scoring formula. Financial results are the recorded values.</p></section>';
+  history.replaceState(null,'','?a='+encodeURIComponent(a)+'&b='+encodeURIComponent(b));
+ }
+ $('#compare').addEventListener('click',compare);aSel.addEventListener('change',compare);bSel.addEventListener('change',compare);
+ compare();
+}
+fetch('league.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error();return r.json()}).then(load).catch(()=>{$('#app').innerHTML='<section class="panel mut">Could not load league.json. Open this page through the published GitHub Pages site.</section>'});
+</script></body></html>
