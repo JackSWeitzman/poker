@@ -50,7 +50,7 @@ body:has(#app>#table),body:has(#app .table-wrap){background:radial-gradient(elli
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 
-/* River Room experience redesign: shared navigation, dashboard and live table */
+/* Shared navigation, dashboard and live tournament presentation */
 .site-header{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:14px 0 18px;margin:0 0 24px;border-bottom:1px solid rgba(148,166,177,.17)}
 .brand{display:flex;align-items:center;gap:11px;color:#f3e7d0!important;text-decoration:none!important;min-width:max-content}
 .brand-mark{display:grid;place-items:center;width:42px;height:42px;border:1px solid rgba(228,189,112,.52);border-radius:13px;background:linear-gradient(145deg,rgba(228,189,112,.16),rgba(60,197,138,.08));color:var(--gold-2);font:28px Georgia,serif;box-shadow:inset 0 0 20px rgba(228,189,112,.08)}
