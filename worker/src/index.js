@@ -887,7 +887,7 @@ async function proposePlayerPhotos(request, env, origin, allowedOrigin) {
   }
   if (totalSize > 800000) return json({ error: "The combined player photo library is too large. Please reduce the image sizes." }, 413, origin, allowedOrigin);
 
-  const { photos: currentPhotos, sha: photosSha } = await getPlayerPhotos(env, base);
+  const { photos: currentPhotos, sha: photosSha } = await getPlayerPhotos(env, baseRef.object.sha);
   if (JSON.stringify(cleanPhotos) === JSON.stringify(currentPhotos)) {
     return json({ error: "There are no player photo changes to submit." }, 400, origin, allowedOrigin);
   }
