@@ -381,6 +381,90 @@ export function validateTournament(game) {
     ) return `Tournament ${field} time is invalid.`;
   }
 
+  if (game.payoutSchedule !== undefined) {
+    if (!Array.isArray(game.payoutSchedule) || game.payoutSchedule.length === 0) {
+      return "Tournament payout schedule must be a non-empty array.";
+    }
+    const validMoney = value => typeof value === "number" && Number.isFinite(value) && value >= 0;
+    if (!game.payoutSchedule.every(validMoney)) {
+      return "Tournament payout schedule contains an invalid amount.";
+    }
+    const toCents = value => Math.round(value * 100);
+    const scheduledTotal = game.payoutSchedule.reduce((sum, value) => sum + toCents(value), 0);
+    if (!validMoney(game.prizePool) || scheduledTotal !== toCents(game.prizePool)) {
+      return "Tournament payout schedule must add up exactly to the prize pool.";
+    }
+  }
+
+  if (game.deal !== undefined && game.deal !== null) {
+    const deal = game.deal;
+    const validMoney = value => typeof value === "number" && Number.isFinite(value) && value >= 0;
+    const toCents = value => Math.round(value * 100);
+    const sumCents = values => values.reduce((sum, value) => sum + toCents(value), 0);
+    const methods = new Set(["chip", "icm", "fixed", "custom"]);
+
+    if (!deal || typeof deal !== "object" || Array.isArray(deal) || !methods.has(deal.method)) {
+      return "Tournament deal method is invalid.";
+    }
+    if (!Array.isArray(game.payoutSchedule) || !Array.isArray(deal.players) || deal.players.length < 2) {
+      return "Tournament deal is missing its payout schedule or remaining players.";
+    }
+    if (!validMoney(deal.dealPool) || deal.dealPool <= 0 || !validMoney(deal.contestedPool)) {
+      return "Tournament deal pool amounts are invalid.";
+    }
+    if (!Array.isArray(deal.sourcePayouts) || !Array.isArray(deal.remainingPayouts) ||
+        !Array.isArray(deal.contestedPayouts) ||
+        deal.sourcePayouts.length !== game.payoutSchedule.length ||
+        deal.remainingPayouts.length !== deal.contestedPayouts.length ||
+        deal.remainingPayouts.length > deal.players.length) {
+      return "Tournament deal payout breakdown is invalid.";
+    }
+    if (![deal.sourcePayouts, deal.remainingPayouts, deal.contestedPayouts].every(values => values.every(validMoney))) {
+      return "Tournament deal payout breakdown contains an invalid amount.";
+    }
+    if (sumCents(deal.sourcePayouts) !== toCents(game.prizePool) ||
+        deal.sourcePayouts.some((value, index) => toCents(value) !== toCents(game.payoutSchedule[index]))) {
+      return "Tournament deal source payouts do not match the tournament payout schedule.";
+    }
+    if (sumCents(deal.players.map(player => player?.amount)) !== toCents(deal.dealPool)) {
+      return "Agreed deal amounts must add up exactly to the guaranteed deal pool.";
+    }
+    if (sumCents(deal.remainingPayouts) !== toCents(deal.dealPool + deal.contestedPool) ||
+        sumCents(deal.contestedPayouts) !== toCents(deal.contestedPool) ||
+        deal.remainingPayouts.some((value, index) => toCents(value) !== toCents(deal.sourcePayouts[index] || 0))) {
+      return "Tournament deal contested payouts do not reconcile with the remaining prize pool.";
+    }
+
+    const names = new Set();
+    const ids = new Set();
+    for (const player of deal.players) {
+      if (!player || typeof player !== "object" || typeof player.name !== "string" ||
+          !player.name.trim() || !validMoney(player.amount)) {
+        return "Tournament deal contains an invalid player agreement.";
+      }
+      if (names.has(player.name) || (player.id !== undefined && ids.has(player.id))) {
+        return "Tournament deal contains a duplicate player.";
+      }
+      names.add(player.name);
+      if (player.id !== undefined) ids.add(player.id);
+      if ((deal.method === "chip" || deal.method === "icm") &&
+          (typeof player.chips !== "number" || !Number.isFinite(player.chips) || player.chips <= 0)) {
+        return "Chip-count and ICM deals require a positive chip count for every remaining player.";
+      }
+      if (player.chips !== undefined && player.chips !== null &&
+          (typeof player.chips !== "number" || !Number.isFinite(player.chips) || player.chips <= 0)) {
+        return "Optional chip counts in a custom deal must be positive numbers.";
+      }
+      const result = game.players.find(item => item.name === player.name);
+      if (!result || !Number.isInteger(result.place) || result.place > deal.players.length) {
+        return "Every deal participant must be a player who remained in the tournament when the deal was made.";
+      }
+    }
+    if (typeof deal.agreedAt !== "string" || Number.isNaN(Date.parse(deal.agreedAt))) {
+      return "Tournament deal agreement time is invalid.";
+    }
+  }
+
   return null;
 }
 
