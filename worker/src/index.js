@@ -1,0 +1,721 @@
+const GITHUB_API = "https://api.github.com";
+const MAX_BODY_BYTES = 1_000_000;
+const PR_MARKER = "<!-- poker-tournament-submission:";
+const QUEUE_NAME = "league-submission-queue";
+const CREATING_STALE_MS = 2 * 60 * 1000;
+let accessKeysCache = null;
+let accessKeysExpiry = 0;
+
+export default {
+  async fetch(request, env) {
+    const origin = request.headers.get("Origin");
+    const allowedOrigin = env.ALLOWED_ORIGIN;
+
+    if (origin && allowedOrigin && origin !== allowedOrigin) {
+      return json({ error: "Origin not allowed." }, 403, origin, allowedOrigin);
+    }
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        status: 204,
+        headers: corsHeaders(origin, allowedOrigin)
+      });
+    }
+
+    const url = new URL(request.url);
+    const path = url.pathname.replace(/\/+$/, "") || "/";
+
+    try {
+      if (path === "/health" && request.method === "GET") {
+        return json({ ok: true, service: "poker-tournament-api" }, 200, origin, allowedOrigin);
+      }
+
+      if (path === "/submit" && request.method === "POST") {
+        const challengeError = await verifyTurnstile(request, env);
+        if (challengeError) return json({ error: challengeError }, 403, origin, allowedOrigin);
+        return await submitTournament(request, env, origin, allowedOrigin);
+      }
+
+      const isApproveRoute = path.startsWith("/approve/") && /^[0-9]+$/.test(path.slice(9));
+      const isRejectRoute = path.startsWith("/reject/") && /^[0-9]+$/.test(path.slice(8));
+      if (
+        (path === "/pending" && request.method === "GET") ||
+        (isApproveRoute && request.method === "POST") ||
+        (isRejectRoute && request.method === "POST")
+      ) {
+        const authError = await authenticateAdmin(request, env);
+        if (authError) return json({ error: authError }, 401, origin, allowedOrigin);
+      }
+
+      if (path === "/pending" && request.method === "GET") {
+        return await listPending(env, origin, allowedOrigin);
+      }
+      if (isApproveRoute && request.method === "POST") {
+        return await approveSubmission(Number(path.slice(9)), env, origin, allowedOrigin);
+      }
+      if (isRejectRoute && request.method === "POST") {
+        return await rejectSubmission(Number(path.slice(8)), env, origin, allowedOrigin);
+      }
+
+      return json({ error: "Not found." }, 404, origin, allowedOrigin);
+    } catch (error) {
+      console.error("API error:", error);
+      return json(
+        { error: error.publicMessage || "The server encountered an error." },
+        error.status || 500,
+        origin,
+        allowedOrigin
+      );
+    }
+  }
+};
+
+/**
+ * Durable Object: serialises submissions across all Worker instances.
+ * A claim is held until its PR is approved/rejected, not merely until the
+ * HTTP request finishes. A short timeout only applies to an interrupted
+ * claim that has not yet been attached to a PR.
+ */
+export class SubmissionQueue {
+  constructor(state) {
+    this.state = state;
+  }
+
+  async fetch(request) {
+    if (request.method !== "POST") {
+      return new Response("Method not allowed", { status: 405 });
+    }
+
+    let body;
+    try { body = await request.json(); }
+    catch { return Response.json({ error: "Invalid queue request." }, { status: 400 }); }
+
+    const action = new URL(request.url).pathname.replace(/^\//, "");
+
+    return this.state.blockConcurrencyWhile(async () => {
+      const storage = this.state.storage;
+      const current = await storage.get("pending");
+
+      if (action === "get") {
+        return Response.json({ pending: current || null });
+      }
+
+      if (action === "claim") {
+        const now = Date.now();
+        if (current) {
+          const staleCreatingClaim =
+            current.status === "creating" &&
+            now - current.updatedAt > CREATING_STALE_MS;
+
+          if (staleCreatingClaim) {
+            await storage.delete("pending");
+          } else {
+            return Response.json({ claimed: false, pending: current });
+          }
+        }
+
+        const pending = {
+          claimId: body.claimId,
+          hash: body.hash,
+          status: "creating",
+          updatedAt: now,
+          pullRequest: null
+        };
+        await storage.put("pending", pending);
+        return Response.json({ claimed: true, pending });
+      }
+
+      if (action === "attach") {
+        if (!current || current.claimId !== body.claimId) {
+          return Response.json({ attached: false }, { status: 409 });
+        }
+        const pending = {
+          ...current,
+          status: "submitted",
+          pullRequest: body.pullRequest,
+          updatedAt: Date.now()
+        };
+        await storage.put("pending", pending);
+        return Response.json({ attached: true, pending });
+      }
+
+      if (action === "release") {
+        if (current && current.claimId === body.claimId) {
+          await storage.delete("pending");
+        }
+        return Response.json({ released: true });
+      }
+
+      if (action === "complete") {
+        if (current && current.pullRequest === body.pullRequest) {
+          await storage.delete("pending");
+        }
+        return Response.json({ completed: true });
+      }
+
+      return Response.json({ error: "Unknown queue action." }, { status: 404 });
+    });
+  }
+}
+
+function corsHeaders(origin, allowedOrigin) {
+  const headers = {
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Turnstile-Token",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin"
+  };
+  if (origin && allowedOrigin && origin === allowedOrigin) {
+    headers["Access-Control-Allow-Origin"] = allowedOrigin;
+  }
+  return headers;
+}
+
+function json(data, status = 200, origin = null, allowedOrigin = null) {
+  return new Response(JSON.stringify(data, null, 2), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      ...corsHeaders(origin, allowedOrigin)
+    }
+  });
+}
+
+function fail(message, status = 400) {
+  const error = new Error(message);
+  error.publicMessage = message;
+  error.status = status;
+  throw error;
+}
+
+async function authenticateAdmin(request, env) {
+  const accessAssertion = request.headers.get("Cf-Access-Jwt-Assertion");
+  if (accessAssertion) {
+    return await verifyAccessJwt(accessAssertion, env)
+      ? null
+      : "Cloudflare Access authentication failed.";
+  }
+
+  // API-key fallback is intended for server-to-server administration and
+  // local testing only. Never embed ADMIN_API_KEY in browser JavaScript.
+  const expected = env.ADMIN_API_KEY;
+  const header = request.headers.get("Authorization") || "";
+  const supplied = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
+  if (expected && supplied && constantTimeEqual(supplied, expected)) return null;
+  return "Admin authentication required.";
+}
+
+async function verifyAccessJwt(token, env) {
+  const rawTeamDomain = env.CF_ACCESS_TEAM_DOMAIN || "";
+  const teamDomain = rawTeamDomain.endsWith("/") ? rawTeamDomain.slice(0, -1) : rawTeamDomain;
+  const audience = env.CF_ACCESS_AUD;
+  if (!teamDomain || !audience) return false;
+
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3) return false;
+    const decodePart = part => {
+      const base64 = part.replace(/-/g, "+").replace(/_/g, "/");
+      const padded = base64 + "=".repeat((4 - base64.length % 4) % 4);
+      return JSON.parse(atob(padded));
+    };
+    const header = decodePart(parts[0]);
+    const claims = decodePart(parts[1]);
+    if (header.alg !== "RS256" || !header.kid) return false;
+
+    const now = Math.floor(Date.now() / 1000);
+    if (!Number.isFinite(claims.exp) || claims.exp <= now) return false;
+    if (claims.nbf !== undefined && claims.nbf > now) return false;
+    if (claims.iss !== teamDomain) return false;
+    const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
+    if (!audiences.includes(audience)) return false;
+
+    const allowedEmails = (env.ADMIN_EMAILS || "")
+      .split(",").map(value => value.trim().toLowerCase()).filter(Boolean);
+    if (allowedEmails.length && !allowedEmails.includes(String(claims.email || "").toLowerCase())) {
+      return false;
+    }
+
+    if (!accessKeysCache || accessKeysExpiry <= Date.now()) {
+      const response = await fetch(`${teamDomain}/cdn-cgi/access/certs`);
+      if (!response.ok) return false;
+      const data = await response.json();
+      accessKeysCache = data.keys || [];
+      accessKeysExpiry = Date.now() + 5 * 60 * 1000;
+    }
+
+    const jwk = accessKeysCache.find(key => key.kid === header.kid);
+    if (!jwk) {
+      accessKeysCache = null;
+      accessKeysExpiry = 0;
+      return false;
+    }
+
+    const key = await crypto.subtle.importKey(
+      "jwk",
+      jwk,
+      { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+      false,
+      ["verify"]
+    );
+    const signatureBase64 = parts[2].replace(/-/g, "+").replace(/_/g, "/");
+    const paddedSignature = signatureBase64 + "=".repeat((4 - signatureBase64.length % 4) % 4);
+    const signature = Uint8Array.from(atob(paddedSignature), char => char.charCodeAt(0));
+    const signedContent = new TextEncoder().encode(`${parts[0]}.${parts[1]}`);
+    return await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, signature, signedContent);
+  } catch (error) {
+    console.error("Cloudflare Access JWT validation failed:", error);
+    return false;
+  }
+}
+
+async function verifyTurnstile(request, env) {
+  if (!env.TURNSTILE_SECRET_KEY) return "Tournament submission protection is not configured.";
+  const token = request.headers.get("X-Turnstile-Token");
+  if (!token || token.length > 2048) return "Complete the security check before submitting.";
+
+  const form = new URLSearchParams({
+    secret: env.TURNSTILE_SECRET_KEY,
+    response: token
+  });
+  const remoteIp = request.headers.get("CF-Connecting-IP");
+  if (remoteIp) form.set("remoteip", remoteIp);
+
+  try {
+    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: form
+    });
+    if (!response.ok) return "The security check could not be verified.";
+    const result = await response.json();
+    if (!result.success) return "The security check failed. Please try again.";
+    if (env.TURNSTILE_HOSTNAME && result.hostname !== env.TURNSTILE_HOSTNAME) {
+      return "The security check came from an unexpected website.";
+    }
+    return null;
+  } catch (error) {
+    console.error("Turnstile verification error:", error);
+    return "The security check is temporarily unavailable.";
+  }
+}
+
+function constantTimeEqual(a, b) {
+  if (a.length !== b.length) return false;
+  let result = 0;
+  for (let i = 0; i < a.length; i++) result |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return result === 0;
+}
+
+async function readJsonBody(request) {
+  const contentLength = Number(request.headers.get("Content-Length") || 0);
+  if (contentLength > MAX_BODY_BYTES) fail("Tournament export is too large.", 413);
+  const text = await request.text();
+  if (new TextEncoder().encode(text).byteLength > MAX_BODY_BYTES) {
+    fail("Tournament export is too large.", 413);
+  }
+  try { return JSON.parse(text); }
+  catch { fail("Request body must contain valid JSON."); }
+}
+
+function isValidDateOnly(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day;
+}
+
+export function validateTournament(game) {
+  if (!game || typeof game !== "object" || Array.isArray(game)) {
+    return "Tournament data must be a JSON object.";
+  }
+
+  if (!isValidDateOnly(game.date)) return "Tournament date must be a real date in YYYY-MM-DD format.";
+  if (typeof game.preset !== "string" || !game.preset.trim()) {
+    return "Tournament preset is missing.";
+  }
+  if (!Array.isArray(game.players) || game.players.length < 2) {
+    return "A completed tournament must contain at least two players.";
+  }
+
+  const places = new Set();
+  for (const player of game.players) {
+    if (!player || typeof player !== "object" || typeof player.name !== "string" || !player.name.trim()) {
+      return "Every player must have a name.";
+    }
+    if (!Number.isInteger(player.place) || player.place < 1) {
+      return `Invalid finishing position for ${player.name}.`;
+    }
+    if (places.has(player.place)) return `Duplicate finishing position: ${player.place}.`;
+    places.add(player.place);
+  }
+
+  if (!Array.isArray(game.awards)) return "Tournament awards must be an array.";
+  if (!Array.isArray(game.events)) return "Tournament event history must be an array.";
+  if (!Array.isArray(game.structure)) return "Tournament blind structure must be an array.";
+  if (!game.settings || typeof game.settings !== "object" || Array.isArray(game.settings)) {
+    return "Tournament settings are missing.";
+  }
+
+  for (const field of ["startedAt", "endedAt"]) {
+    if (
+      game[field] !== null &&
+      game[field] !== undefined &&
+      (typeof game[field] !== "string" || Number.isNaN(Date.parse(game[field])))
+    ) return `Tournament ${field} time is invalid.`;
+  }
+
+  return null;
+}
+
+export function stableStringify(value) {
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.keys(value).sort().map(key =>
+      `${JSON.stringify(key)}:${stableStringify(value[key])}`
+    ).join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+async function sha256(value) {
+  const bytes = new TextEncoder().encode(stableStringify(value));
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function repository(env) {
+  if (!env.GITHUB_OWNER || !env.GITHUB_REPO || !env.GITHUB_BASE_BRANCH || !env.GITHUB_TOKEN) {
+    fail("GitHub integration has not been configured.", 500);
+  }
+  if (!env.SUBMISSION_QUEUE) fail("Submission queue is not configured.", 500);
+  return { owner: env.GITHUB_OWNER, repo: env.GITHUB_REPO, base: env.GITHUB_BASE_BRANCH };
+}
+
+async function queueRequest(env, action, payload = {}) {
+  const id = env.SUBMISSION_QUEUE.idFromName(QUEUE_NAME);
+  const stub = env.SUBMISSION_QUEUE.get(id);
+  const response = await stub.fetch(`https://submission-queue.internal/${action}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  const result = await response.json();
+  if (!response.ok) fail("The submission queue could not complete the request.", 503);
+  return result;
+}
+
+async function github(env, path, options = {}) {
+  const { owner, repo } = repository(env);
+  const response = await fetch(`${GITHUB_API}/repos/${owner}/${repo}${path}`, {
+    ...options,
+    headers: {
+      Accept: "application/vnd.github+json",
+      Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+      "X-GitHub-Api-Version": "2022-11-28",
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    }
+  });
+
+  const text = await response.text();
+  let data;
+  try { data = text ? JSON.parse(text) : {}; }
+  catch { data = { message: text }; }
+
+  if (!response.ok) {
+    console.error("GitHub API error:", response.status, data);
+    const error = new Error(data.message || "GitHub API request failed.");
+    error.status = response.status === 409 ? 409 : 502;
+    error.publicMessage = response.status === 409
+      ? "GitHub reported a conflict. The repository may have changed. Please retry."
+      : response.status === 404
+        ? "The requested GitHub resource could not be found."
+        : "GitHub could not complete the requested operation.";
+    throw error;
+  }
+  return data;
+}
+
+function encodeGitRef(ref) {
+  return ref.split("/").map(encodeURIComponent).join("/");
+}
+
+function decodeBase64Utf8(value) {
+  const binary = atob(value.replace(/\s/g, ""));
+  const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+function encodeBase64Utf8(value) {
+  const bytes = new TextEncoder().encode(value);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(binary);
+}
+
+async function getLeague(env, ref) {
+  const query = ref ? `?ref=${encodeURIComponent(ref)}` : "";
+  const file = await github(env, `/contents/league.json${query}`);
+  if (!file.content || file.encoding !== "base64") fail("Could not read league.json from GitHub.", 502);
+
+  let league;
+  try { league = JSON.parse(decodeBase64Utf8(file.content)); }
+  catch { fail("The existing league.json file is not valid JSON.", 500); }
+
+  if (!league || typeof league !== "object" || Array.isArray(league) || !Array.isArray(league.games)) {
+    fail("The existing league.json does not contain a games array.", 500);
+  }
+  return { league, sha: file.sha };
+}
+
+async function getOpenPullRequests(env) {
+  const prs = await github(
+    env,
+    `/pulls?state=open&per_page=100&base=${encodeURIComponent(env.GITHUB_BASE_BRANCH)}`
+  );
+  return prs.filter(pr =>
+    typeof pr.body === "string" &&
+    pr.body.includes(PR_MARKER) &&
+    pr.head?.ref?.startsWith("tournament/")
+  );
+}
+
+function markerFor(hash) {
+  return `${PR_MARKER}${hash} -->`;
+}
+
+function hashFromPullRequest(pr) {
+  const match = (pr.body || "").match(/<!-- poker-tournament-submission:([a-f0-9]{64}) -->/);
+  return match ? match[1] : null;
+}
+
+async function submitTournament(request, env, origin, allowedOrigin) {
+  const game = await readJsonBody(request);
+  const validationError = validateTournament(game);
+  if (validationError) return json({ error: validationError }, 400, origin, allowedOrigin);
+
+  const hash = await sha256(game);
+  const { base } = repository(env);
+  const baseRef = await github(env, `/git/ref/heads/${encodeGitRef(base)}`);
+  const { league: initialLeague } = await getLeague(env, baseRef.object.sha);
+
+  const initialHashes = await Promise.all(initialLeague.games.map(existing => sha256(existing)));
+  if (initialHashes.includes(hash)) {
+    return json({ error: "This exact tournament is already in the official league.", duplicate: true }, 409, origin, allowedOrigin);
+  }
+
+  const claimId = crypto.randomUUID();
+  const claim = await queueRequest(env, "claim", { claimId, hash });
+  if (!claim.claimed) {
+    const pending = claim.pending;
+    return json({
+      error: pending?.hash === hash
+        ? "This tournament is already being submitted or is awaiting approval."
+        : "Another tournament is being submitted or is awaiting approval.",
+      pendingPullRequest: pending?.pullRequest || null
+    }, 409, origin, allowedOrigin);
+  }
+
+  try {
+    // Re-check while holding the distributed lock, including any PR created
+    // by an earlier request before the queue was introduced.
+    const openPRs = await getOpenPullRequests(env);
+    if (openPRs.length > 0) {
+      const duplicate = openPRs.some(pr => hashFromPullRequest(pr) === hash);
+      return json({
+        error: duplicate
+          ? "This tournament already has a pending approval request."
+          : "Another tournament is awaiting approval. Approve or reject it before submitting another.",
+        duplicate,
+        pendingPullRequest: openPRs[0].number
+      }, 409, origin, allowedOrigin);
+    }
+
+    const { league, sha: leagueSha } = await getLeague(env, baseRef.object.sha);
+    const existingHashes = await Promise.all(league.games.map(existing => sha256(existing)));
+    if (existingHashes.includes(hash)) {
+      return json({ error: "This exact tournament is already in the official league.", duplicate: true }, 409, origin, allowedOrigin);
+    }
+
+    const branch = `tournament/${game.date}-${hash.slice(0, 12)}`;
+    await github(env, "/git/refs", {
+      method: "POST",
+      body: JSON.stringify({ ref: `refs/heads/${branch}`, sha: baseRef.object.sha })
+    });
+
+    league.games.push(game);
+    const updatedContent = `${JSON.stringify(league, null, 2)}\n`;
+    await github(env, "/contents/league.json", {
+      method: "PUT",
+      body: JSON.stringify({
+        message: `Submit tournament for ${game.date}`,
+        content: encodeBase64Utf8(updatedContent),
+        sha: leagueSha,
+        branch
+      })
+    });
+
+    const winner = game.players.find(player => player.place === 1);
+    const body = [
+      "## Tournament submission",
+      "",
+      `**Date:** ${game.date}`,
+      `**Preset:** ${game.preset}`,
+      `**Players:** ${game.players.length}`,
+      `**Winner:** ${winner ? winner.name : "Unknown"}`,
+      "",
+      "Created automatically by the Poker Tournament API.",
+      "",
+      "The original tournament export has been appended to league.json without recalculating its results.",
+      "",
+      "Please review the proposed game before approving.",
+      "",
+      markerFor(hash)
+    ].join("\n");
+
+    const pullRequest = await github(env, "/pulls", {
+      method: "POST",
+      body: JSON.stringify({
+        title: `Tournament submission: ${game.date}`,
+        head: branch,
+        base,
+        body,
+        maintainer_can_modify: false
+      })
+    });
+
+    await queueRequest(env, "attach", {
+      claimId,
+      pullRequest: pullRequest.number
+    });
+
+    return json({
+      ok: true,
+      message: "Tournament submitted for approval.",
+      pullRequest: {
+        number: pullRequest.number,
+        url: pullRequest.html_url,
+        title: pullRequest.title
+      }
+    }, 201, origin, allowedOrigin);
+  } catch (error) {
+    await queueRequest(env, "release", { claimId }).catch(queueError => {
+      console.error("Could not release submission claim:", queueError);
+    });
+    throw error;
+  } finally {
+    // A deliberate early-return response (e.g. a legacy open PR) must not
+    // leave a claim behind. A successfully attached PR is unaffected.
+    const current = await queueRequest(env, "get").catch(() => null);
+    if (current?.pending?.claimId === claimId && current.pending.status === "creating") {
+      await queueRequest(env, "release", { claimId }).catch(() => {});
+    }
+  }
+}
+
+async function verifyManagedPullRequest(pr, env) {
+  const hash = hashFromPullRequest(pr);
+  if (
+    pr.state !== "open" ||
+    pr.base?.ref !== env.GITHUB_BASE_BRANCH ||
+    pr.head?.repo?.full_name !== `${env.GITHUB_OWNER}/${env.GITHUB_REPO}` ||
+    !pr.head?.ref?.startsWith("tournament/") ||
+    !hash
+  ) return null;
+
+  const files = await github(env, `/pulls/${pr.number}/files?per_page=100`);
+  if (files.length !== 1 || files[0].filename !== "league.json") return null;
+
+  const { league } = await getLeague(env, pr.head.ref);
+  const proposedGame = league.games[league.games.length - 1];
+  if (!proposedGame || await sha256(proposedGame) !== hash) return null;
+
+  return { hash, tournament: proposedGame };
+}
+
+async function listPending(env, origin, allowedOrigin) {
+  const prs = await getOpenPullRequests(env);
+  const pending = [];
+
+  for (const pr of prs) {
+    try {
+      const verified = await verifyManagedPullRequest(pr, env);
+      if (!verified) continue;
+      pending.push({
+        number: pr.number,
+        title: pr.title,
+        url: pr.html_url,
+        createdAt: pr.created_at,
+        author: pr.user?.login || null,
+        hash: verified.hash,
+        tournament: verified.tournament
+      });
+    } catch (error) {
+      console.error("Could not verify pending tournament:", pr.number, error);
+    }
+  }
+
+  const queue = await queueRequest(env, "get");
+  if (queue.pending?.status === "submitted" &&
+      !pending.some(item => item.number === queue.pending.pullRequest)) {
+    await queueRequest(env, "complete", { pullRequest: queue.pending.pullRequest });
+  }
+
+  return json({ pending }, 200, origin, allowedOrigin);
+}
+
+async function getManagedPullRequest(number, env) {
+  if (!Number.isInteger(number) || number < 1) fail("Invalid pull request number.");
+  const pr = await github(env, `/pulls/${number}`);
+  const verified = await verifyManagedPullRequest(pr, env);
+  if (!verified) fail("This is not a valid open tournament submission managed by this API.", 403);
+  return { pr, verified };
+}
+
+async function approveSubmission(number, env, origin, allowedOrigin) {
+  const { pr } = await getManagedPullRequest(number, env);
+  const result = await github(env, `/pulls/${number}/merge`, {
+    method: "PUT",
+    body: JSON.stringify({
+      merge_method: "squash",
+      commit_title: `Approve tournament: ${pr.title}`,
+      expected_head_sha: pr.head.sha
+    })
+  });
+  if (!result.merged) fail("GitHub did not merge the tournament submission.", 409);
+
+  await queueRequest(env, "complete", { pullRequest: number });
+  return json({
+    ok: true,
+    message: "Tournament approved and merged.",
+    pullRequest: number,
+    mergeCommit: result.sha || null
+  }, 200, origin, allowedOrigin);
+}
+
+async function rejectSubmission(number, env, origin, allowedOrigin) {
+  const { pr } = await getManagedPullRequest(number, env);
+  await github(env, `/pulls/${number}`, {
+    method: "PATCH",
+    body: JSON.stringify({ state: "closed", state_reason: "not_planned" })
+  });
+
+  try {
+    await github(env, `/git/refs/heads/${encodeGitRef(pr.head.ref)}`, { method: "DELETE" });
+  } catch (error) {
+    console.warn("Could not delete rejected submission branch:", error);
+  }
+
+  await queueRequest(env, "complete", { pullRequest: number });
+  return json({
+    ok: true,
+    message: "Tournament submission rejected.",
+    pullRequest: number
+  }, 200, origin, allowedOrigin);
+}
