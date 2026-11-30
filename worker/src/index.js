@@ -31,6 +31,8 @@ export default {
 
     try {
       if ((path === "/admin" || path === "/admin.html") && request.method === "GET") {
+        const authError = await authenticateAdmin(request, env);
+        if (authError) return json({ error: authError }, 401, origin, allowedOrigin);
         if (!env.ASSETS) return json({ error: "Admin interface assets are not configured." }, 503, origin, allowedOrigin);
         const assetUrl = new URL("/admin.html", request.url);
         return env.ASSETS.fetch(new Request(assetUrl, request));
