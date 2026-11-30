@@ -73,7 +73,8 @@ export default {
       }
 
       if ((path === "/admin/league" && request.method === "GET") ||
-          (path === "/admin/aliases" && request.method === "POST")) {
+          (path === "/admin/aliases" && request.method === "POST") ||
+          (path === "/admin/player-photos" && (request.method === "GET" || request.method === "POST"))) {
         const authError = await authenticateAdmin(request, env);
         if (authError) return json({ error: authError }, 401, origin, allowedOrigin);
       }
@@ -87,6 +88,15 @@ export default {
       }
       if (path === "/admin/aliases" && request.method === "POST") {
         return await proposeAliasUpdate(request, env, origin, allowedOrigin);
+      }
+      if (path === "/admin/player-photos" && request.method === "GET") {
+        const { photos } = await getPlayerPhotos(env);
+        const { league } = await getLeague(env);
+        const players = [...new Set(league.games.flatMap(game => (game.players || []).map(player => String(player.name || "").trim()).filter(Boolean)))].sort((a, b) => a.localeCompare(b));
+        return json({ players, photos }, 200, origin, allowedOrigin);
+      }
+      if (path === "/admin/player-photos" && request.method === "POST") {
+        return await proposePlayerPhotos(request, env, origin, allowedOrigin);
       }
 
       if (path === "/pending" && request.method === "GET") {
@@ -835,6 +845,88 @@ async function proposeTournamentCorrection(request, index, env, origin, allowedO
   return json({
     ok: true,
     message: "Tournament correction submitted for review.",
+    pullRequest: { number: pullRequest.number, url: pullRequest.html_url, title: pullRequest.title }
+  }, 201, origin, allowedOrigin);
+}
+
+
+async function getPlayerPhotos(env, ref) {
+  const { base } = repository(env);
+  const target = ref || base;
+  const file = await github(env, `/contents/player-photos.json?ref=${encodeURIComponent(target)}`);
+  if (!file.content || file.encoding !== "base64") fail("Could not read player-photos.json from GitHub.", 502);
+  let photos;
+  try { photos = JSON.parse(decodeBase64Utf8(file.content)); }
+  catch { fail("The player-photos.json file is not valid JSON.", 500); }
+  if (!photos || typeof photos !== "object" || Array.isArray(photos)) fail("The player photo library has an invalid format.", 500);
+  return { photos, sha: file.sha };
+}
+
+async function proposePlayerPhotos(request, env, origin, allowedOrigin) {
+  const body = await readJsonBody(request);
+  if (!body?.photos || typeof body.photos !== "object" || Array.isArray(body.photos)) {
+    return json({ error: "Photos must be supplied as a player-to-image object." }, 400, origin, allowedOrigin);
+  }
+  const { base } = repository(env);
+  const baseRef = await github(env, `/git/ref/heads/${encodeGitRef(base)}`);
+  const { league } = await getLeague(env, baseRef.object.sha);
+  const knownPlayers = new Set(league.games.flatMap(game =>
+    (game.players || []).map(player => String(player.name || "").trim()).filter(Boolean)
+  ));
+  const cleanPhotos = {};
+  let totalSize = 0;
+  for (const [rawName, image] of Object.entries(body.photos)) {
+    const name = rawName.trim();
+    if (!knownPlayers.has(name)) return json({ error: `Unknown canonical player: ${rawName}` }, 400, origin, allowedOrigin);
+    if (typeof image !== "string" || !/^data:image\\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(image)) {
+      return json({ error: `The photo for ${name} must be a JPEG image.` }, 400, origin, allowedOrigin);
+    }
+    if (image.length > 70000) return json({ error: `The photo for ${name} is too large. Please use a smaller image.` }, 413, origin, allowedOrigin);
+    totalSize += image.length;
+    cleanPhotos[name] = image;
+  }
+  if (totalSize > 800000) return json({ error: "The combined player photo library is too large. Please reduce the image sizes." }, 413, origin, allowedOrigin);
+
+  const { photos: currentPhotos, sha: photosSha } = await getPlayerPhotos(env, base);
+  if (JSON.stringify(cleanPhotos) === JSON.stringify(currentPhotos)) {
+    return json({ error: "There are no player photo changes to submit." }, 400, origin, allowedOrigin);
+  }
+  const branch = `admin/player-photos-${Date.now()}`;
+  await github(env, "/git/refs", {
+    method: "POST",
+    body: JSON.stringify({ ref: `refs/heads/${branch}`, sha: baseRef.object.sha })
+  });
+  await github(env, "/contents/player-photos.json", {
+    method: "PUT",
+    body: JSON.stringify({
+      message: "Update synchronized player profile photos",
+      content: encodeBase64Utf8(`${JSON.stringify(cleanPhotos, null, 2)}\\n`),
+      sha: photosSha,
+      branch
+    })
+  });
+  const pullRequest = await github(env, "/pulls", {
+    method: "POST",
+    body: JSON.stringify({
+      title: "Update synchronized player profile photos",
+      head: branch,
+      base,
+      body: [
+        "## Player profile photo update",
+        "",
+        "Update the centrally managed player photo library used by public player profiles.",
+        "",
+        "Images are resized and compressed in the admin interface before submission.",
+        "No tournament results, player identities, scoring, or financial records are changed.",
+        "",
+        "Please review the player-to-photo assignments before merging."
+      ].join("\\n"),
+      maintainer_can_modify: false
+    })
+  });
+  return json({
+    ok: true,
+    message: "Player photo changes have been submitted for review. They will appear publicly after the PR is merged.",
     pullRequest: { number: pullRequest.number, url: pullRequest.html_url, title: pullRequest.title }
   }, 201, origin, allowedOrigin);
 }
