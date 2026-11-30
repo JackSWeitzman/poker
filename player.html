@@ -33,7 +33,7 @@ tr:hover td{background:#ffffff08}
 .empty{padding:24px;text-align:center;color:var(--mut)}
 @media(max-width:680px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.result{grid-template-columns:82px 1fr auto}}
 </style><link rel="stylesheet" href="theme.css?v=1"></head><body><main>
-<header class="site-header"><a class="brand" href="index.html" aria-label="League overview"><span class="brand-mark" aria-hidden="true">♠</span><span><b>LEAGUE</b><small>PLAYER STATISTICS</small></span></a><nav class="site-nav" aria-label="Main navigation"><a class="active" href="index.html">League</a><a href="seasons.html">Seasons</a><a href="compare.html">Head to head</a><a class="nav-cta" href="poker-night.html">Tournament room <span>↗</span></a></nav></header>
+<header class="site-header"><a class="brand" href="index.html" aria-label="League overview"><span class="brand-mark" aria-hidden="true">♠</span><span><b>LEAGUE</b><small>PLAYER STATISTICS</small></span></a><nav class="site-nav" aria-label="Main navigation"><a class="active" href="index.html">League</a><a href="leaderboards.html">Leaderboards</a><a href="compare.html">Head to head</a><a class="nav-cta" href="poker-night.html">Tournament <span>↗</span></a></nav></header>
 <div id="app"><div class="panel empty">Loading player profile…</div></div>
 </main>
 <script>
@@ -94,6 +94,7 @@ function render(D){
  const roi=p.paid>0?p.net/p.paid*100:0;
  const avg=p.finish/p.games.length;
  const initials=p.name.trim().split(/\s+/).slice(0,2).map(s=>s[0]||'').join('').toUpperCase();
+ const avatarKey='poker-profile-avatar:'+p.name.toLowerCase(); let avatarSrc=''; try{avatarSrc=localStorage.getItem(avatarKey)||''}catch(e){} const avatarMarkup=avatarSrc?'<img src="'+avatarSrc+'" alt="'+esc(p.name)+' profile picture">':esc(initials);
  const stats=[
   ['Games played',games.length,'Tournament appearances'],
   ['Wins',p.wins,(p.wins/games.length*100).toFixed(1)+'% win rate'],
