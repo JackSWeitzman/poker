@@ -36,8 +36,8 @@ export default {
         return await submitTournament(request, env, origin, allowedOrigin);
       }
 
-      const isApproveRoute = path.startsWith("/approve/") && /^\\d+$/.test(path.slice(9));
-      const isRejectRoute = path.startsWith("/reject/") && /^\\d+$/.test(path.slice(8));
+      const isApproveRoute = path.startsWith("/approve/") && /^[0-9]+$/.test(path.slice(9));
+      const isRejectRoute = path.startsWith("/reject/") && /^[0-9]+$/.test(path.slice(8));
       if (
         (path === "/pending" && request.method === "GET") ||
         (isApproveRoute && request.method === "POST") ||
@@ -207,7 +207,8 @@ async function authenticateAdmin(request, env) {
 }
 
 async function verifyAccessJwt(token, env) {
-  const teamDomain = (env.CF_ACCESS_TEAM_DOMAIN || "").replace(/\\/$/, "");
+  const rawTeamDomain = env.CF_ACCESS_TEAM_DOMAIN || "";
+  const teamDomain = rawTeamDomain.endsWith("/") ? rawTeamDomain.slice(0, -1) : rawTeamDomain;
   const audience = env.CF_ACCESS_AUD;
   if (!teamDomain || !audience) return false;
 
