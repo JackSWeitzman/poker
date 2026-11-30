@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Leaderboards · Poker League</title><link rel="stylesheet" href="theme.css?v=2"><style>body{padding:14px}main{max-width:1180px;margin:auto}.leaderboard-page{padding:24px}.lb-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.lb-head select{min-width:220px;padding:10px;background:#101b22;color:#edf2f4;border:1px solid #354650;border-radius:9px}.lb-desc{color:#94a6b1;font-size:12px}.leaderboard-page table{width:100%;border-collapse:collapse}.leaderboard-page td,.leaderboard-page th{padding:12px 9px;border-bottom:1px solid #293943;text-align:left;white-space:nowrap}.leaderboard-page th{color:#94a6b1;font-size:10px;text-transform:uppercase;letter-spacing:.1em}.leaderboard-page .n{text-align:right;font-variant-numeric:tabular-nums}.leaderboard-page .lb-rank{color:#e4bd70;font-weight:800}.leaderboard-page tr.dim{opacity:.42}@media(max-width:600px){.leaderboard-page{padding:16px}.lb-head{align-items:flex-start;flex-direction:column}.lb-head select{width:100%}}</style></head><body><main><header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">♠</span><span><b>LEAGUE</b><small>PLAYER RANKINGS</small></span></a><nav class="site-nav"><a href="index.html">League</a><a class="active" href="leaderboards.html">Leaderboards</a><a href="compare.html">Head to head</a><a class="nav-cta" href="poker-night.html">Tournament ↗</a></nav></header><section class="panel leaderboard-page"><div class="section-kicker">LEAGUE RANKINGS</div><div class="lb-head"><div><h1>Leaderboards</h1><p class="mut">Compare every career metric across the league.</p></div><select id="leaderboard-mode" aria-label="Choose leaderboard"><option value="points">Points per game</option><option value="profit">Career profit</option><option value="roi">Return on investment</option><option value="wins">Most wins</option><option value="podiums">Most podiums</option><option value="participation">Most active</option><option value="recent">Recent form (last 5)</option><option value="eliminations">Most eliminations</option><option value="hardEliminations">Most hard eliminations</option></select></div><p class="lb-desc" id="leaderboard-desc"></p><div class="scroll"><table><thead><tr><th>#</th><th>Player</th><th class="n">Games</th><th class="n" id="leaderboard-value-heading">Points/game</th></tr></thead><tbody id="leaderboard-body"></tbody></table></div><p class="mut sm" id="qualification-note"></p></section></main><script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const playerLink=n=>'<a href="player.html?name='+encodeURIComponent(n)+'">'+esc(n)+'</a>';
+const m=v=>(v<0?"−":"")+"€"+Math.abs(v).toFixed(2),f=v=>+v.toFixed(2),sg=v=>(v>=0?"+":"")+m(v);
+function placePts(pl,n){return pl===1?n+5:pl===2?n+2:pl===3?n:n-pl}
+function build(D){
+  const al={};for(const k in D.aliases||{})(D.aliases[k]||[]).forEach(a=>al[a.toLowerCase()]=k);
+  const id=n=>al[n.toLowerCase()]||n,P={},games=[];
+  for(const N of (D.games||D.nights||[])){
+    const n=N.players.length,rows=N.players.map(p=>{
+      const aw=(N.awards||[]).filter(a=>id(a.player)===id(p.name)).reduce((s,a)=>s+(+a.points||0),0),pp=placePts(p.place,n),he=p.hardElims||0,pts=pp+he+1+aw;
+      return{...p,name:id(p.name),pp,he,aw,pts}});
+    games.push({...N,rows,id});
+    for(const r of rows){const s=P[r.name]=P[r.name]||{name:r.name,games:0,pts:0,net:0,wins:0,podiums:0,he:0,paid:0,rebuys:0,elims:0,eventElims:0,eventHardElims:0,form:[]};
+      s.games++;s.pts+=r.pts;s.net+=Number(r.net)||0;s.he+=Number(r.he)||0;s.paid+=Number(r.paid)||0;s.rebuys+=Number(r.rebuys)||0;s.elims+=Number(r.elims)||0;
+      s.form.push({date:N.date||'',points:r.pts,net:Number(r.net)||0});
+      if(r.place===1)s.wins++;if(r.place<=3)s.podiums++}
+    (N.events||[]).filter(e=>e.type==='bust'&&Array.isArray(e.by)&&e.by.length).forEach(e=>{
+      const killers=[...new Set(e.by.map(id).filter(Boolean))],credit=1/killers.length;
+      killers.forEach(name=>{const s=P[name]=P[name]||{name,games:0,pts:0,net:0,wins:0,podiums:0,he:0,paid:0,rebuys:0,elims:0,eventElims:0,eventHardElims:0,form:[]};s.eventElims+=credit;if(e.hard)s.eventHardElims+=credit});
+    });
+  }
+  const S=D.settings||{},need=Math.max(S.minGames||S.minNights||3,Math.ceil((S.minShare||.5)*games.length));
+  const all=Object.values(P).map(p=>({...p,ppg:p.pts/p.games,roi:p.paid?p.net/p.paid*100:0,winRate:p.wins/p.games*100,podiumRate:p.podiums/p.games*100,recentPpg:p.form.slice(-5).reduce((a,g)=>a+g.points,0)/Math.max(1,p.form.slice(-5).length),recentNet:p.form.slice(-5).reduce((a,g)=>a+g.net,0),q:p.games>=need}));
+  all.sort((a,b)=>b.q-a.q||(b.q?b.ppg-a.ppg:b.pts-a.pts));
+  return{all,games,need}
+}
+function leaderboardRows(all,mode,need){
+ const defs={
+  points:{label:'Points per game',desc:'The existing league scoring system. Requires at least '+need+' tournaments.',show:p=>f(p.ppg),sort:(a,b)=>b.ppg-a.ppg},
+  profit:{label:'Career profit',desc:'Total recorded net profit/loss across all tournaments. Requires at least '+need+' tournaments.',show:p=>sg(p.net),sort:(a,b)=>b.net-a.net},
+  roi:{label:'Return on investment',desc:'Career profit/loss divided by total buy-ins. Requires at least '+need+' tournaments.',show:p=>(p.roi>=0?'+':'')+p.roi.toFixed(1)+'%',sort:(a,b)=>b.roi-a.roi},
+  wins:{label:'Most wins',desc:'Career tournament victories, with win rate as the tiebreaker. Requires at least '+need+' tournaments.',show:p=>p.wins+' wins · '+p.winRate.toFixed(1)+'%',sort:(a,b)=>b.wins-a.wins||b.winRate-a.winRate},
+  podiums:{label:'Most podiums',desc:'Career top-three finishes, with podium rate as the tiebreaker. Requires at least '+need+' tournaments.',show:p=>p.podiums+' podiums · '+p.podiumRate.toFixed(1)+'%',sort:(a,b)=>b.podiums-a.podiums||b.podiumRate-a.podiumRate},
+  participation:{label:'Most active',desc:'Total tournaments played, followed by total money entered.',show:p=>p.games+' games · '+m(p.paid)+' buy-ins',sort:(a,b)=>b.games-a.games||b.paid-a.paid},
+  recent:{label:'Recent form (last 5)',desc:'Average league points per game across each player’s last five tournaments. Requires at least '+need+' tournaments overall.',show:p=>p.recentPpg.toFixed(2)+' pts/game · '+sg(p.recentNet)+' net',sort:(a,b)=>b.recentPpg-a.recentPpg},
+  eliminations:{label:'Most eliminations',desc:'Credited knockouts from recorded bust events. Shared eliminations are split evenly.',show:p=>p.eventElims.toFixed(2).replace(/\.00$/,'')+' knockouts',sort:(a,b)=>b.eventElims-a.eventElims},
+  hardEliminations:{label:'Most hard eliminations',desc:'Total hard eliminations recorded in each player’s tournament results (after rebuys closed).',show:p=>String(p.he)+' hard knockouts',sort:(a,b)=>b.he-a.he}
+ };
+ const d=defs[mode]||defs.points;
+ return{d,rows:all.map(p=>({...p,eligible:mode==='participation'||p.q})).sort((a,b)=>a.eligible!==b.eligible?(a.eligible?-1:1):d.sort(a,b))};
+}
+
+fetch("league.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("League history unavailable");return r.json()}).then(D=>{const {all,need}=build(D),mode=$("#leaderboard-mode"),desc=$("#leaderboard-desc"),body=$("#leaderboard-body"),heading=$("#leaderboard-value-heading");function paint(){const {d,rows}=leaderboardRows(all,mode.value,need);desc.textContent=d.desc;heading.textContent=d.label;let rank=0;body.innerHTML=rows.map(p=>'<tr class="'+(p.eligible?"":"dim")+'"><td class="lb-rank">'+(p.eligible?++rank:"–")+'</td><td><b>'+playerLink(p.name)+'</b></td><td class="n">'+p.games+'</td><td class="n">'+d.show(p)+'</td></tr>').join("");}$("#qualification-note").textContent="Career rankings require at least "+need+" tournaments under the current league qualification rules. Participation includes everyone.";mode.addEventListener("change",paint);paint();}).catch(e=>{$("#leaderboard-desc").textContent="Could not load league history: "+e.message});
+</script></body></html>
