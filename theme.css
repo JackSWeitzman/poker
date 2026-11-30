@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap');
 /* Poker League visual system: premium dark poker-room aesthetic */
 :root{color-scheme:dark;--bg:#080d12;--panel:#111a22;--panel-2:#17232d;--line:#263744;--gold:#e4bd70;--gold-2:#f2d89e;--green:#3cc58a;--green-deep:#123e32;--tx:#edf2f4;--mut:#94a6b1;--red:#e47777;--shadow:0 18px 48px rgba(0,0,0,.24);--radius:18px}
 html{scroll-behavior:smooth}
@@ -72,7 +73,7 @@ body:has(#app>#table),body:has(#app .table-wrap){background:radial-gradient(elli
 /* --------------------------------------------------------------------------
    Editorial system / production-level page composition
    -------------------------------------------------------------------------- */
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap');
+
 :root{--font-ui:"DM Sans",Inter,ui-sans-serif,system-ui,sans-serif;--font-display:"Playfair Display",Georgia,serif;--surface-0:#080e12;--surface-1:#101a20;--surface-2:#15232b;--surface-3:#1b2b33;--stroke:rgba(178,194,197,.14);--stroke-strong:rgba(228,189,112,.3);--ink:#f2f1e9;--ink-soft:#b7c1bf;--muted:#81918f;--accent:#d8b875;--accent-bright:#f0d99f;--felt:#183d32}
 *{box-sizing:border-box}
 html{scroll-padding-top:22px}
@@ -200,3 +201,22 @@ body:has(.tournament-site-header) #app{width:min(1480px,100%);margin:0 auto;padd
 @media(max-width:760px){.dashboard-grid{grid-template-columns:1fr}.dashboard-aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.aside-links{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.profile-hero{align-items:flex-start;flex-direction:column}.profile-feature{align-items:flex-start;width:100%;min-width:0}.profile-stats .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.season-masthead{align-items:flex-start;flex-direction:column}.season-picker{width:100%}.season-picker select{width:100%}.season-overview-top{align-items:flex-start;flex-direction:column}.season-champion{width:100%}.compare-masthead .controls{grid-template-columns:1fr 1fr}.compare-masthead .controls button{grid-column:1/-1}.tournament-intro~.grid{grid-template-columns:1fr}.tournament-intro~.grid .tmain{gap:22px}}
 @media(max-width:560px){main{padding:0 12px}.league-hero{min-height:0;padding:27px 22px 52px}.hero-copy h1{font-size:45px!important}.hero-ornament{height:195px;width:255px}.league-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.league-metric{min-height:94px}.dashboard-aside{grid-template-columns:1fr}.aside-links{grid-template-columns:1fr}.profile-hero{padding:22px}.profile-hero .hero{align-items:center}.profile-hero .hero h1{font-size:34px!important}.profile-tags{gap:5px}.profile-tags span{font-size:9px}.profile-stats .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-stats .metric{min-height:92px}.profile-section-heading{align-items:flex-start;flex-direction:column}.season-masthead{padding:23px}.season-overview{padding:18px}.season-overview .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.compare-masthead{padding:20px}.compare-masthead .controls{grid-template-columns:1fr}.compare-masthead .controls button{grid-column:auto}.compare-masthead .controls{padding:12px}.tournament-intro{padding:18px}.tournament-intro+.bar{align-items:flex-start;flex-direction:column}.tournament-intro+.bar .host.bar{flex-wrap:wrap}.tournament-intro~.grid>.timer{padding:16px!important}.tournament-intro~.grid .tmain{flex-direction:column;gap:6px}.tournament-intro~.grid .tinfo{text-align:center}.tournament-intro~.grid .ctl button{flex:1}.tournament-intro~.grid .pl{grid-template-columns:1.2fr repeat(3,minmax(0,.6fr))!important}.tournament-intro~.grid .pl.hd span:nth-child(n+5),.tournament-intro~.grid .pl:not(.hd)>span:nth-child(n+5){display:none}.tournament-intro~.grid .pl .acts{grid-column:1/-1;justify-content:flex-start;flex-wrap:wrap}.tournament-intro~.grid .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.live-pulse{animation:none}}
+
+
+/* Fine interaction details */
+.site-nav a,.aside-links>a,.hero-primary,.hero-secondary,.player-tags span{will-change:transform}
+.site-nav a:active,.aside-links>a:active{transform:translateY(1px)}
+.player-management .player-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.player-management .player-list-heading h2{margin:4px 0 0}
+.player-management .pl.hd{border-top:1px solid var(--stroke);padding-top:12px}
+.player-management .pl:not(.hd){border-radius:8px}
+.player-management .pl:not(.hd):hover{background:rgba(228,189,112,.04)}
+.player-list-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}
+.player-list-toolbar input{width:min(280px,100%);min-height:38px;font-size:11px}
+.player-view-switch{display:flex;gap:4px;padding:3px;border:1px solid var(--stroke);border-radius:9px;background:rgba(5,12,15,.35)}
+.player-view-switch button{min-height:29px;padding:5px 9px!important;border:1px solid transparent!important;background:transparent!important;color:#9eaca5!important;font-size:9px!important;box-shadow:none!important}
+.player-view-switch button.selected{border-color:rgba(228,189,112,.22)!important;background:rgba(228,189,112,.12)!important;color:#f0dfbd!important}
+.player-filter-status{font-size:10px;margin:0 0 8px}
+.tournament-player-row[hidden]{display:none!important}
+#app>.panel+.panel{margin-top:15px}
+@media(max-width:560px){.player-management .player-list-heading{align-items:flex-start;flex-direction:column}.player-list-toolbar{align-items:stretch;flex-direction:column}.player-list-toolbar input{width:100%}.player-view-switch{width:100%}.player-view-switch button{flex:1}}
