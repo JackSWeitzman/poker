@@ -160,7 +160,7 @@ async function submitTournamentExport(){
   if(!SUBMISSION_API_URL||!TURNSTILE_SITE_KEY||!turnstileToken){status.textContent='Complete the security check before submitting.';return;}
   submissionBusy=true;button.disabled=true;button.textContent='Submitting…';status.textContent='Sending tournament for approval…';
   try{
-    const response=await fetch(SUBMISSION_API_URL.replace(/\\/$/, '')+'/submit',{
+    const response=await fetch(SUBMISSION_API_URL.replace(/\/$/, '')+'/submit',{
       method:'POST',headers:{'Content-Type':'application/json','X-Turnstile-Token':turnstileToken},
       body:$('#ex').value
     });
