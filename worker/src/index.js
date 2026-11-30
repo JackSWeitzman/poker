@@ -60,7 +60,7 @@ export default {
       }
 
       if ((path === "/admin/tournaments" && request.method === "GET") ||
-          (/^\\/admin\\/tournaments\\/[0-9]+$/.test(path) && request.method === "POST")) {
+          (/^\/admin\/tournaments\/[0-9]+$/.test(path) && request.method === "POST")) {
         const authError = await authenticateAdmin(request, env);
         if (authError) return json({ error: authError }, 401, origin, allowedOrigin);
       }
@@ -68,7 +68,7 @@ export default {
       if (path === "/admin/tournaments" && request.method === "GET") {
         return await listAdminTournaments(env, origin, allowedOrigin);
       }
-      if (/^\\/admin\\/tournaments\\/[0-9]+$/.test(path) && request.method === "POST") {
+      if (/^\/admin\/tournaments\/[0-9]+$/.test(path) && request.method === "POST") {
         return await proposeTournamentCorrection(request, Number(path.split("/").pop()), env, origin, allowedOrigin);
       }
 
@@ -805,7 +805,7 @@ async function proposeTournamentCorrection(request, index, env, origin, allowedO
     method: "PUT",
     body: JSON.stringify({
       message: `Correct historical tournament ${oldGame.date}`,
-      content: encodeBase64Utf8(`${JSON.stringify(league, null, 2)}\\n`),
+      content: encodeBase64Utf8(`${JSON.stringify(league, null, 2)}\n`),
       sha: leagueSha,
       branch
     })
@@ -828,7 +828,7 @@ async function proposeTournamentCorrection(request, index, env, origin, allowedO
         "The full tournament record, including events, deal details, payout schedule and player financials, is preserved in the proposed league data.",
         "",
         "Please inspect the diff carefully before merging. This PR does not change the live league until merged."
-      ].join("\\n"),
+      ].join("\n"),
       maintainer_can_modify: false
     })
   });
