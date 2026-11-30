@@ -24,6 +24,29 @@ function validTournament() {
   };
 }
 
+function createQueue() {
+  const data = new Map();
+  let serial = Promise.resolve();
+  const state = {
+    storage: {
+      get: async key => data.get(key),
+      put: async (key, value) => data.set(key, value),
+      delete: async key => data.delete(key)
+    },
+    blockConcurrencyWhile(callback) {
+      const result = serial.then(callback);
+      serial = result.catch(() => {});
+      return result;
+    }
+  };
+  const queue = new SubmissionQueue(state);
+  const request = (action, body = {}) => queue.fetch(new Request(
+    `https://queue.test/${action}`,
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
+  ));
+  return { request };
+}
+
 test("accepts a valid tournament export", () => {
   assert.equal(validateTournament(validTournament()), null);
 });
@@ -94,21 +117,7 @@ test("canonical JSON preserves array order", () => {
 });
 
 test("Durable Object grants only one concurrent submission claim", async () => {
-  const data = new Map();
-  const state = {
-    storage: {
-      get: async key => data.get(key),
-      put: async (key, value) => data.set(key, value),
-      delete: async key => data.delete(key)
-    },
-    blockConcurrencyWhile: callback => callback()
-  };
-  const queue = new SubmissionQueue(state);
-  const request = (action, body) => queue.fetch(new Request(
-    `https://queue.test/${action}`,
-    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
-  ));
-
+  const { request } = createQueue();
   const [first, second] = await Promise.all([
     request("claim", { claimId: "first", hash: "a" }),
     request("claim", { claimId: "second", hash: "b" })
@@ -119,21 +128,7 @@ test("Durable Object grants only one concurrent submission claim", async () => {
 });
 
 test("Durable Object holds a submission claim until it is completed", async () => {
-  const data = new Map();
-  const state = {
-    storage: {
-      get: async key => data.get(key),
-      put: async (key, value) => data.set(key, value),
-      delete: async key => data.delete(key)
-    },
-    blockConcurrencyWhile: callback => callback()
-  };
-  const queue = new SubmissionQueue(state);
-  const request = (action, body) => queue.fetch(new Request(
-    `https://queue.test/${action}`,
-    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
-  ));
-
+  const { request } = createQueue();
   const claim = await (await request("claim", { claimId: "one", hash: "abc" })).json();
   assert.equal(claim.claimed, true);
   await request("attach", { claimId: "one", pullRequest: 42 });
@@ -148,21 +143,7 @@ test("Durable Object holds a submission claim until it is completed", async () =
 });
 
 test("Durable Object only allows the matching claim to attach a PR", async () => {
-  const data = new Map();
-  const state = {
-    storage: {
-      get: async key => data.get(key),
-      put: async (key, value) => data.set(key, value),
-      delete: async key => data.delete(key)
-    },
-    blockConcurrencyWhile: callback => callback()
-  };
-  const queue = new SubmissionQueue(state);
-  const request = (action, body) => queue.fetch(new Request(
-    `https://queue.test/${action}`,
-    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
-  ));
-
+  const { request } = createQueue();
   await request("claim", { claimId: "owner", hash: "abc" });
   const response = await request("attach", { claimId: "intruder", pullRequest: 9 });
   assert.equal(response.status, 409);
