@@ -20,3 +20,6 @@ ALLOWED_ORIGIN = "https://jacksweitzman.github.io"
 directory = "./public"
 binding = "ASSETS"
 run_worker_first = true
+# The Worker maps /admin to /admin.html. Disable HTML canonical redirects
+# so the asset router does not redirect /admin.html back to /admin.
+html_handling = "none"
