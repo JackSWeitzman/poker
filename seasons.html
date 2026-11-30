@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Seasons · Poker League</title>
+<style>
+:root{--bg:#06231a;--panel:#0b3326;--line:#1f6a4e;--gold:#e3b94f;--tx:#f1f5ef;--mut:#86b39e}
+*{box-sizing:border-box}body{margin:0;padding:14px;min-height:100vh;color:var(--tx);font-family:"Trebuchet MS","Segoe UI",sans-serif;background:radial-gradient(ellipse at 50% -10%,#14604a,var(--bg) 65)}
+main{max-width:1000px;margin:0 auto}a{color:var(--gold)}h1,h2{font-family:Georgia,serif;color:var(--gold);margin:0 0 10px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.panel{background:rgba(7,38,28,.82);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.mut{color:var(--mut)}.sm{font-size:13px}.pos{color:#6fe3a0}.neg{color:#ff8b82}
+select{background:#05241a;color:var(--tx);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit;min-width:170px}
+.season-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.metric{background:#05241a;border:1px solid #14543d;border-radius:9px;padding:11px;min-width:0}
+.metric .k{font-size:12px;color:var(--mut)}.metric .v{font:700 clamp(18px,2.7vw,25px) Georgia,serif;color:var(--gold);margin-top:5px;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 6px;text-align:left;border-bottom:1px solid #14543d;white-space:nowrap}th{color:var(--mut);font-size:13px;font-weight:400}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.scroll{overflow-x:auto}.player-link{color:inherit;text-decoration:none;border-bottom:1px dotted #86b39e}.player-link:hover{color:var(--gold)}
+.rank{color:var(--gold);font-weight:700}.dim td{opacity:.45}.empty{padding:24px;text-align:center;color:var(--mut)}
+@media(max-width:680px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body><main>
+<div class="top"><a href="index.html">← Back to league</a><a href="poker-night.html">Tournament tool →</a></div>
+<section class="panel season-head"><div><h1>Seasons & history</h1><p class="mut sm">Season standings, champions and archived results.</p></div><select id="season-select" aria-label="Select season"></select></section>
+<div id="app"><section class="panel empty">Loading season history…</section></div>
+</main><script>
+const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=v=>(v<0?'−':'')+'€'+Math.abs(v).toFixed(2),signed=v=>(v>=0?'+':'')+money(v),fixed=v=>(+v||0).toFixed(2);
+const link=n=>'<a class="player-link" href="player.html?name='+encodeURIComponent(n)+'">'+esc(n)+'</a>';
+const pointsFor=(place,n)=>place===1?n+5:place===2?n+2:place===3?n:n-place;
+function load(D){
+ const aliases={};Object.keys(D.aliases||{}).forEach(k=>(D.aliases[k]||[]).forEach(a=>aliases[a.toLowerCase()]=k));
+ const canonical=n=>aliases[String(n||'').toLowerCase()]||n;
+ const groups={};
+ (D.games||D.nights||[]).forEach(G=>{
+  const year=String(G.date||'').slice(0,4);if(!/^\d{4}$/.test(year))return;
+  (groups[year]=groups[year]||[]).push(G);
+ });
+ const years=Object.keys(groups).sort().reverse();
+ if(!years.length){$('#app').innerHTML='<section class="panel empty">No dated tournaments have been recorded yet.</section>';return}
+ const select=$('#season-select');select.innerHTML=years.map(y=>'<option value="'+y+'">'+y+' Season</option>').join('');
+ const requested=new URLSearchParams(location.search).get('year');
+ if(requested&&groups[requested])select.value=requested;
+ function render(){
+  const year=select.value,gs=groups[year].slice().sort((a,b)=>a.date.localeCompare(b.date)),players={};
+  gs.forEach(G=>{
+   const n=(G.players||[]).length;
+   (G.players||[]).forEach(p=>{
+    const name=canonical(p.name),s=players[name]||(players[name]={name:name,games:0,points:0,net:0,paid:0,prize:0,bounties:0,wins:0,podiums:0,finish:0,results:[]});
+    const award=(G.awards||[]).filter(a=>canonical(a.player)===name).reduce((sum,a)=>sum+(Number(a.points)||0),0);
+    const pts=pointsFor(Number(p.place),n)+(Number(p.hardElims)||0)+1+award;
+    s.games++;s.points+=pts;s.net+=Number(p.net)||0;s.paid+=Number(p.paid)||0;s.prize+=Number(p.prize)||0;s.bounties+=Number(p.bounties)||0;s.finish+=Number(p.place)||0;
+    if(Number(p.place)===1)s.wins++;if(Number(p.place)<=3)s.podiums++;
+    s.results.push({date:G.date,place:Number(p.place),points:pts,net:Number(p.net)||0});
+   });
+  });
+  const min=Math.max(Number(D.settings&&D.settings.minGames)||3,Math.ceil((Number(D.settings&&D.settings.minShare)||.5)*gs.length));
+  const rows=Object.values(players).map(p=>Object.assign(p,{ppg:p.points/p.games,roi:p.paid?p.net/p.paid*100:0,avg:p.finish/p.games,qualified:p.games>=min}));
+  const ranked=rows.slice().sort((a,b)=>Number(b.qualified)-Number(a.qualified)||(b.ppg-a.ppg)||(b.points-a.points));
+  const qualified=ranked.filter(p=>p.qualified),champ=qualified[0];
+  const totalEntries=gs.reduce((s,G)=>s+(Number(G.entries)||G.players.length),0);
+  const pool=gs.reduce((s,G)=>s+(Number(G.prizePool)||0),0);
+  const totalPaid=gs.reduce((s,G)=>s+pSum(G.players,'paid'),0);
+  const mostWins=rows.slice().sort((a,b)=>b.wins-a.wins||b.games-a.games)[0];
+  const bestProfit=rows.slice().sort((a,b)=>b.net-a.net)[0];
+  const mostPodiums=rows.slice().sort((a,b)=>b.podiums-a.podiums||b.games-a.games)[0];
+  const stats=[['Tournaments',gs.length],['Unique players',rows.length],['Total entries',totalEntries],['Prize pools',money(pool)]];
+  const metricHtml=stats.map(x=>'<div class="metric"><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'</div></div>').join('');
+  const table=ranked.map((p,i)=>'<tr class="'+(p.qualified?'':'dim')+'"><td class="rank">'+(p.qualified?i+1:'–')+'</td><td><b>'+link(p.name)+'</b></td><td class="n">'+p.games+'</td><td class="n">'+fixed(p.ppg)+'</td><td class="n">'+p.wins+'</td><td class="n">'+p.podiums+'</td><td class="n '+(p.net>=0?'pos':'neg')+'">'+signed(p.net)+'</td><td class="n">'+(p.paid?(p.net/p.paid*100).toFixed(1)+'%':'–')+'</td></tr>').join('');
+  const archive=gs.slice().reverse().map(G=>{
+   const winner=(G.players||[]).find(p=>Number(p.place)===1);
+   return '<tr><td>'+esc(G.date)+'</td><td>'+esc(G.preset||'Poker night')+'</td><td class="n">'+(G.players||[]).length+'</td><td class="n">'+(G.entries??(G.players||[]).length)+'</td><td class="n">'+money(Number(G.prizePool)||0)+'</td><td>'+(winner?link(canonical(winner.name)):'–')+'</td></tr>';
+  }).join('');
+  $('#app').innerHTML=
+   '<section class="panel"><h2>'+esc(year)+' Season</h2><p class="mut sm">Calendar-year season · '+esc(gs[0].date)+' to '+esc(gs[gs.length-1].date)+'</p><div class="metrics">'+metricHtml+'</div></section>'+
+   '<section class="panel"><h2>Season champion</h2>'+(champ?'<h2>'+link(champ.name)+'</h2><p class="mut sm">'+fixed(champ.ppg)+' points per game · '+champ.games+' tournaments · '+signed(champ.net)+' net</p>':'<p class="mut">No player has met the qualification threshold yet.</p>')+
+   '<p class="sm mut">Qualification: at least '+min+' tournaments. The champion is the highest points-per-game qualifier, using the existing league scoring system.</p></section>'+
+   '<section class="panel"><h2>Season leaderboard</h2><div class="scroll"><table><thead><tr><th>#</th><th>Player</th><th class="n">Games</th><th class="n">Pts/game</th><th class="n">Wins</th><th class="n">Podiums</th><th class="n">Profit/loss</th><th class="n">ROI</th></tr></thead><tbody>'+table+'</tbody></table></div><p class="mut sm">Unqualified players remain visible in grey. Financial totals are calculated from the recorded tournament results.</p></section>'+
+   '<section class="panel"><h2>Season records</h2><div class="metrics">'+recordMetric('Most wins',mostWins?mostWins.name+' · '+mostWins.wins:'–')+recordMetric('Most podiums',mostPodiums?mostPodiums.name+' · '+mostPodiums.podiums:'–')+recordMetric('Highest profit',bestProfit?bestProfit.name+' · '+signed(bestProfit.net):'–')+'</div></section>'+
+   '<section class="panel"><h2>Tournament archive</h2><div class="scroll"><table><thead><tr><th>Date</th><th>Tournament</th><th class="n">Players</th><th class="n">Entries</th><th class="n">Prize pool</th><th>Winner</th></tr></thead><tbody>'+archive+'</tbody></table></div></section>';
+ }
+ function pSum(arr,key){return (arr||[]).reduce((s,p)=>s+(Number(p[key])||0),0)}
+ function recordMetric(k,v){return '<div class="metric"><div class="k">'+k+'</div><div class="v">'+esc(v)+'</div></div>'}
+ select.addEventListener('change',()=>{history.replaceState(null,'','?year='+select.value);render()});
+ render();
+}
+fetch('league.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error();return r.json()}).then(load).catch(()=>{$('#app').innerHTML='<section class="panel empty">Could not load league.json. Open this page through the published GitHub Pages site.</section>'});
+</script></body></html>
