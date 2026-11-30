@@ -213,7 +213,7 @@ a{color:var(--gold)}.small{font-size:13px;color:var(--muted)}#status{min-height:
     return result;
   }
   function photoRow(name){
-    const src=playerPhotos[name]||'',initials=name.trim().split(/\\s+/).slice(0,2).map(part=>part[0]||'').join('').toUpperCase();
+    const src=playerPhotos[name]||'',initials=name.trim().split(/\s+/).slice(0,2).map(part=>part[0]||'').join('').toUpperCase();
     return '<tr><td><strong>'+esc(name)+'</strong></td><td><img data-photo-preview="'+esc(name)+'" src="'+(src?esc(src):'')+'" alt="" style="width:54px;height:54px;object-fit:cover;border-radius:50%;border:1px solid var(--line);'+(src?'':'display:none')+'"><span data-photo-initials="'+esc(name)+'" class="pill" style="'+(src?'display:none':'')+'">'+esc(initials)+'</span></td><td><input type="file" accept="image/*" data-photo-file="'+esc(name)+'" aria-label="Choose photo for '+esc(name)+'" style="max-width:230px"></td><td><label class="small"><input type="checkbox" data-photo-remove="'+esc(name)+'" '+(src?'':'disabled')+'> Remove current photo</label></td></tr>';
   }
   async function loadPlayerPhotos(){
