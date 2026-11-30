@@ -36,10 +36,12 @@ export default {
         return await submitTournament(request, env, origin, allowedOrigin);
       }
 
+      const isApproveRoute = path.startsWith("/approve/") && /^\\d+$/.test(path.slice(9));
+      const isRejectRoute = path.startsWith("/reject/") && /^\\d+$/.test(path.slice(8));
       if (
         (path === "/pending" && request.method === "GET") ||
-        (/^\\/approve\\/\\d+$/.test(path) && request.method === "POST") ||
-        (/^\\/reject\\/\\d+$/.test(path) && request.method === "POST")
+        (isApproveRoute && request.method === "POST") ||
+        (isRejectRoute && request.method === "POST")
       ) {
         const authError = await authenticateAdmin(request, env);
         if (authError) return json({ error: authError }, 401, origin, allowedOrigin);
@@ -48,15 +50,11 @@ export default {
       if (path === "/pending" && request.method === "GET") {
         return await listPending(env, origin, allowedOrigin);
       }
-
-      const approveMatch = path.match(/^\\/approve\\/(\\d+)$/);
-      if (approveMatch && request.method === "POST") {
-        return await approveSubmission(Number(approveMatch[1]), env, origin, allowedOrigin);
+      if (isApproveRoute && request.method === "POST") {
+        return await approveSubmission(Number(path.slice(9)), env, origin, allowedOrigin);
       }
-
-      const rejectMatch = path.match(/^\\/reject\\/(\\d+)$/);
-      if (rejectMatch && request.method === "POST") {
-        return await rejectSubmission(Number(rejectMatch[1]), env, origin, allowedOrigin);
+      if (isRejectRoute && request.method === "POST") {
+        return await rejectSubmission(Number(path.slice(8)), env, origin, allowedOrigin);
       }
 
       return json({ error: "Not found." }, 404, origin, allowedOrigin);
