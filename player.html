@@ -104,8 +104,8 @@ function render(D){
   ['Hard eliminations',p.hardElims,'After rebuys closed'],
   ['Eliminated most by',topEntry(p.eliminatedBy),'Most frequent knockout opponent'],
   ['Eliminated most',topEntry(p.eliminated),'Most frequent player knocked out'],
-  ['Recorded knockouts',countFmt(p.eventElims),'Credited from tournament event histories'],
-  ['Hard knockouts',countFmt(p.eventHardElims),'After rebuys closed, shared credit split'],
+  ['Recorded knockouts (event log)',countFmt(p.eventElims),'Credited from the recorded bust timeline'],
+  ['Hard knockouts (event log)',countFmt(p.eventHardElims),'Event-log count only; career hard eliminations use player result records'],
   ['Rebuys',p.rebuys,'Across all tournaments']
  ];
  const statHtml=stats.map(s=>'<div class="metric"><div class="k">'+s[0]+'</div><div class="v">'+s[1]+'</div><div class="sub">'+s[2]+'</div></div>').join('');
