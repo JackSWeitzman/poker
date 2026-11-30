@@ -389,10 +389,10 @@ body:has(.tournament-site-header) #app{width:min(1480px,100%);margin:0 auto;padd
 .league-hero .hero-primary,.league-hero .hero-secondary{padding:8px 11px;font-size:10px}
 .league-hero .hero-ornament{width:160px;height:104px;transform:scale(.62);transform-origin:center}
 .league-hero .hero-foot{display:none}
-.latest-game h3{font-size:clamp(28px,3vw,36px)!important;line-height:1.08;margin:10px 0 7px!important;letter-spacing:-.025em}
+.latest-game h3{font-size:clamp(25px,2.7vw,32px)!important;line-height:1.08;margin:10px 0 7px!important;letter-spacing:-.025em}
 .latest-game h3 a{font-size:inherit!important;font-weight:700;color:#f5e5c7!important}
 .latest-game{padding:20px!important}
-@media(max-width:700px){.league-hero{grid-template-columns:minmax(0,1fr);padding:17px 18px}.league-hero .hero-ornament{display:none}.latest-game h3{font-size:29px!important}}
+@media(max-width:700px){.league-hero{grid-template-columns:minmax(0,1fr);padding:17px 18px}.league-hero .hero-ornament{display:none}.latest-game h3{font-size:26px!important}}
 
 
 /* Give archive disclosures comfortable breathing room */
