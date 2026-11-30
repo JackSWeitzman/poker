@@ -127,6 +127,11 @@ test("accepts optional tournament deal and payout metadata", () => {
   const invalid = JSON.parse(JSON.stringify(game));
   invalid.deal.players[0].amount = 13;
   assert.match(validateTournament(invalid), /Agreed deal amounts must add up/);
+
+  const invalidSchedule = JSON.parse(JSON.stringify(game));
+  invalidSchedule.deal = null;
+  invalidSchedule.payoutSchedule[0] = 21;
+  assert.match(validateTournament(invalidSchedule), /payout schedule must add up exactly/);
 });
 
 test("ICM deal helper uses chip counts and the remaining payout schedule", () => {
