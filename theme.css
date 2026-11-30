@@ -1,0 +1,49 @@
+/* Poker League visual system: premium dark poker-room aesthetic */
+:root{color-scheme:dark;--bg:#080d12;--panel:#111a22;--panel-2:#17232d;--line:#263744;--gold:#e4bd70;--gold-2:#f2d89e;--green:#3cc58a;--green-deep:#123e32;--tx:#edf2f4;--mut:#94a6b1;--red:#e47777;--shadow:0 18px 48px rgba(0,0,0,.24);--radius:18px}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 50% -18%,rgba(44,119,91,.25),transparent 42%),linear-gradient(180deg,#0b131a 0%,var(--bg) 70%);color:var(--tx);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55;letter-spacing:.005em}
+main{max-width:1180px!important;margin-inline:auto}
+h1,h2,h3{letter-spacing:-.025em;line-height:1.15}
+h1{font-size:clamp(2rem,4vw,3.15rem)!important;color:#f4e3bf!important}
+h2{font-size:clamp(1.25rem,2.2vw,1.65rem)!important;color:var(--gold)!important}
+h3{color:var(--gold-2)!important}
+a{color:var(--gold);text-decoration:none;transition:color .18s ease,opacity .18s ease}
+a:hover{color:#fff;text-decoration:none}
+.top{padding:10px 0 18px!important;margin-bottom:20px!important;border-bottom:1px solid rgba(148,166,177,.15);gap:14px}
+.top a,.top>div a{font-size:.9rem;font-weight:650;color:#c5d2d8}
+.top a:hover,.top>div a:hover{color:var(--gold-2)}
+.panel,.card,.season-head{background:linear-gradient(145deg,rgba(23,35,45,.96),rgba(15,24,32,.96))!important;border:1px solid rgba(148,166,177,.17)!important;border-radius:var(--radius)!important;box-shadow:var(--shadow);padding:clamp(16px,2.2vw,26px)!important;transition:border-color .2s ease,transform .2s ease}
+.panel:hover{border-color:rgba(228,189,112,.3)!important}
+.mut,.muted{color:var(--mut)!important}
+button,.btn,input,select,textarea{font:inherit}
+button,.btn{border:1px solid rgba(228,189,112,.35)!important;border-radius:11px!important;background:linear-gradient(135deg,#235c49,#174434)!important;color:#f5f7f5!important;padding:10px 15px!important;font-weight:700!important;transition:transform .16s ease,filter .16s ease,box-shadow .16s ease!important}
+button:hover,.btn:hover{filter:brightness(1.18);transform:translateY(-1px);box-shadow:0 8px 22px rgba(0,0,0,.22)}
+button:active,.btn:active{transform:translateY(0)}
+button:disabled{opacity:.42;cursor:not-allowed;transform:none}
+input,select,textarea{background:#0b141c!important;color:var(--tx)!important;border:1px solid #344653!important;border-radius:10px!important;padding:10px 12px!important;accent-color:var(--green)}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--gold)!important;outline-offset:3px}
+table{border-collapse:separate!important;border-spacing:0!important;width:100%}
+th{color:#b9c8cf!important;font-size:.73rem!important;text-transform:uppercase;letter-spacing:.09em;background:#0d171f!important}
+th,td{padding:12px 13px!important;border-bottom:1px solid rgba(148,166,177,.13)!important}
+tbody tr{transition:background .16s ease}
+tbody tr:hover{background:rgba(228,189,112,.055)}
+tr:last-child td{border-bottom:0!important}
+.scroll{border:1px solid rgba(148,166,177,.14);border-radius:13px;overflow:auto}
+.metric,.stat{background:linear-gradient(145deg,#1a2933,#111c25)!important;border:1px solid rgba(148,166,177,.14)!important;border-radius:14px!important;padding:15px!important}
+.metric .k,.stat .k{color:var(--mut)!important;font-size:.72rem!important;text-transform:uppercase;letter-spacing:.08em}
+.metric .v,.stat .v{color:#f5e5c4!important;font-size:1.45rem!important;font-weight:780}
+.pos{color:#62dda5!important}.neg{color:#ef8585!important}
+.badge,.pill{border-radius:999px}
+details{border:1px solid rgba(148,166,177,.16);border-radius:13px;padding:12px 15px;margin:10px 0;background:rgba(8,15,21,.35)}
+summary{cursor:pointer;font-weight:700;color:#e8d4a9}
+summary:hover{color:#fff}
+hr{border:0;border-top:1px solid var(--line)}
+.empty{color:var(--mut)}
+/* Tournament console */
+body:has(#app>#table),body:has(#app .table-wrap){background:radial-gradient(ellipse at 50% -10%,rgba(35,120,88,.2),transparent 42%),#080d12}
+#app{min-width:0}
+#app .panel{backdrop-filter:blur(12px)}
+#app input[type=number]{font-variant-numeric:tabular-nums}
+#app button{min-height:40px}
+@media(max-width:700px){body{padding:10px!important}main{width:100%}.top{align-items:flex-start}.panel{border-radius:14px!important;padding:15px!important}th,td{padding:9px 10px!important;font-size:.86rem}button,.btn{padding:9px 12px!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
