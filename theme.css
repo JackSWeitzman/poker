@@ -67,3 +67,136 @@ body:has(#app>#table),body:has(#app .table-wrap){background:radial-gradient(elli
 .tournament-intro+.bar{padding:10px 12px;border:1px solid rgba(148,166,177,.15);border-radius:13px;background:rgba(17,26,34,.82)}.tournament-intro+.bar .tot{color:var(--mut)}.tournament-intro+.bar .tot b{color:#f2dfbd}.tournament-intro+.bar button{border-radius:9px}.tournament-intro~.grid{gap:14px}.tournament-intro~.grid>.panel,.tournament-intro~.grid .side>.panel{border-radius:16px!important}.tournament-intro~.grid .timer{background:radial-gradient(ellipse at 50% 0,rgba(60,197,138,.13),transparent 65%),linear-gradient(145deg,#14232b,#0d171e)!important}.tournament-intro~.grid .pl.hd{color:#879ba5}.tournament-intro~.grid .pl:not(.hd){padding-top:10px;padding-bottom:10px;border-bottom:1px solid rgba(148,166,177,.12)}.tournament-intro~.grid .pl:not(.hd):hover{background:rgba(255,255,255,.025)}.tournament-intro~.grid .pl .nm{color:#f0e5cf}.tournament-intro~.grid .stats .stat{border:1px solid rgba(148,166,177,.12);border-radius:10px;padding:10px;background:rgba(4,11,16,.28)}.tournament-intro~.grid .pods .pc{background:rgba(4,11,16,.28);border:1px solid rgba(228,189,112,.13);border-radius:10px;padding:10px}.tournament-site-header .site-nav .active{border-color:rgba(228,189,112,.38)}
 @media(max-width:850px){.dashboard-grid{grid-template-columns:1fr}.dashboard-aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.aside-links{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.aside-links>a{padding:9px}.aside-links>a>span{display:none}}
 @media(max-width:650px){.site-header{align-items:flex-start;flex-direction:column;gap:12px;margin-bottom:16px;padding-bottom:13px}.site-nav{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.site-nav a{text-align:center;padding:8px 3px;font-size:10px}.site-nav .nav-cta{margin:0}.brand-mark{width:36px;height:36px}.league-hero{grid-template-columns:1fr;min-height:0;padding:24px 20px 52px}.hero-copy h1{font-size:42px!important}.hero-ornament{height:170px;width:240px;margin:2px auto 0}.hero-ring.ring-one{width:200px;height:140px}.hero-ring.ring-two{width:170px;height:180px}.hero-card{width:74px;height:106px;padding:8px}.hero-card span{font-size:20px}.hero-card b{font-size:32px}.hero-chip{width:60px;height:60px;font-size:10px}.hero-foot{left:20px;right:20px;bottom:12px;font-size:6px}.league-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.league-metric{padding:12px}.dashboard-aside{grid-template-columns:1fr}.aside-links{grid-template-columns:1fr}.aside-links>a>span{display:grid}.tournament-intro{align-items:flex-start;flex-direction:column;padding:16px}.event-status{align-items:flex-start;width:100%}.tournament-intro+.bar{align-items:flex-start}.tournament-intro~.grid{grid-template-columns:1fr!important}.tournament-intro~.grid .span{grid-column:1}.tournament-intro~.grid .pl{grid-template-columns:1.2fr repeat(3,minmax(0,.6fr))!important}.tournament-intro~.grid .pl.hd span:nth-child(n+5),.tournament-intro~.grid .pl:not(.hd)>span:nth-child(n+5){display:none}.tournament-intro~.grid .pl .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px}.tournament-intro~.grid .pl .acts button{font-size:10px;padding:5px 7px}}
+
+
+/* --------------------------------------------------------------------------
+   Editorial system / production-level page composition
+   -------------------------------------------------------------------------- */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap');
+:root{--font-ui:"DM Sans",Inter,ui-sans-serif,system-ui,sans-serif;--font-display:"Playfair Display",Georgia,serif;--surface-0:#080e12;--surface-1:#101a20;--surface-2:#15232b;--surface-3:#1b2b33;--stroke:rgba(178,194,197,.14);--stroke-strong:rgba(228,189,112,.3);--ink:#f2f1e9;--ink-soft:#b7c1bf;--muted:#81918f;--accent:#d8b875;--accent-bright:#f0d99f;--felt:#183d32}
+*{box-sizing:border-box}
+html{scroll-padding-top:22px}
+body{font-family:var(--font-ui);font-size:14px;line-height:1.6;color:var(--ink);background:radial-gradient(ellipse at 50% -25%,rgba(51,104,82,.25),transparent 54%),linear-gradient(180deg,#0d171c 0%,#080e12 65%);background-attachment:fixed}
+main{width:min(1320px,100%);max-width:1320px!important;padding:0 clamp(16px,3vw,42px);margin:0 auto}
+h1,h2,h3{font-family:var(--font-display);font-weight:500;letter-spacing:-.025em}
+h1{font-size:clamp(34px,4.2vw,54px)!important;line-height:1.08!important;color:#f0e7d5!important}
+h2{font-size:clamp(22px,2.4vw,30px)!important;line-height:1.2;color:#eddfc0!important}
+h3{font-family:var(--font-ui);font-size:14px;font-weight:700;color:#e5d6b7!important}
+p{line-height:1.7}
+.panel,.card,.season-head{position:relative;background:linear-gradient(145deg,rgba(20,32,39,.96),rgba(12,21,27,.98))!important;border:1px solid var(--stroke)!important;border-radius:18px!important;box-shadow:0 20px 55px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.025);padding:clamp(19px,2.4vw,30px)!important;margin:0 0 16px;transition:border-color .22s ease,box-shadow .22s ease}
+.panel:hover{border-color:rgba(228,189,112,.22)!important;box-shadow:0 24px 60px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.035)}
+.section-kicker,.profile-kicker{font-family:var(--font-ui);font-size:9px;font-weight:800;letter-spacing:.2em;color:var(--accent);text-transform:uppercase}
+.mut,.muted{color:var(--muted)!important}
+a{transition:color .18s ease,opacity .18s ease,transform .18s ease}
+button,select,input,textarea{font-family:var(--font-ui)}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent-bright)!important;outline-offset:3px}
+table{font-size:12px}
+th{padding:13px 15px!important;color:#9eaeaa!important;background:#0d171c!important;font-size:9px!important;letter-spacing:.14em!important;font-weight:800!important}
+td{padding:13px 15px!important;color:#d9e0dc;border-bottom:1px solid rgba(178,194,197,.1)!important}
+tbody tr:hover{background:rgba(228,189,112,.045)!important}
+.scroll{border:1px solid var(--stroke);border-radius:13px;background:rgba(5,11,14,.22)}
+/* League dashboard refinements */
+body:has(.league-hero) main{padding-bottom:50px}
+.league-hero{min-height:390px;padding:clamp(34px,5.4vw,72px);border-radius:25px;background:radial-gradient(ellipse at 76% 50%,rgba(45,105,78,.32),transparent 38%),linear-gradient(115deg,#16252a 0%,#0d171d 62%,#0b1419 100%)}
+.hero-copy h1{font-size:clamp(46px,6.3vw,78px)!important;line-height:.98!important;letter-spacing:-.055em!important}
+.hero-copy>p{font-size:15px;max-width:410px}
+.hero-primary{padding:14px 19px;border-radius:8px;font-size:12px;letter-spacing:.015em}
+.hero-secondary{padding:13px 17px;border-radius:8px;font-size:12px}
+.hero-ornament{height:290px;width:min(100%,390px)}
+.hero-card{width:120px;height:170px;border-radius:14px}
+.hero-card b{font-size:48px}
+.hero-chip{width:88px;height:88px;right:2%;bottom:0}
+.hero-foot{font-size:8px;letter-spacing:.22em}
+.league-metrics{gap:12px;margin:16px 0 22px}
+.league-metric{min-height:108px;padding:17px 19px;border-radius:14px;background:linear-gradient(150deg,#192830,#111d23)}
+.league-metric span{font-size:9px;letter-spacing:.18em}
+.league-metric b{font-size:31px}
+.dashboard-grid{grid-template-columns:minmax(0,1fr) 310px;gap:18px}
+.dashboard-main>.panel{padding:24px!important}
+.lb-head{align-items:center;gap:15px}
+.lb-head h2{margin:0}
+.lb-head select{min-width:190px}
+#leaderboard-desc{min-height:24px;font-size:12px}
+#leaderboard-body tr td:first-child{font-family:var(--font-display);font-size:16px;color:var(--accent)}
+#leaderboard-body tr:first-child td:first-child{color:#f3d48b}
+.standings-panel{margin-top:16px}
+.standings-panel h2,.games-panel h2{margin:0 0 17px}
+.featured-player{background:radial-gradient(ellipse at 95% 0,rgba(222,187,115,.14),transparent 55%),linear-gradient(145deg,#1b2c31,#101b20)}
+.featured-player h2{font-size:28px!important}
+.games-panel{padding:24px!important}
+.games-panel details[open]{background:rgba(5,12,16,.55)}
+.games-panel summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
+.games-panel summary .mut{font-size:11px;font-weight:400}
+/* Player dossier */
+.profile-hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:28px;overflow:hidden;padding:clamp(24px,4vw,42px);margin:0 0 17px;border:1px solid rgba(228,189,112,.24);border-radius:21px;background:radial-gradient(ellipse at 90% 50%,rgba(43,112,82,.24),transparent 45%),linear-gradient(120deg,#1a2a30,#101a20 72%);box-shadow:0 22px 58px rgba(0,0,0,.22)}
+.profile-hero:after{content:"♠";position:absolute;right:26%;top:-85px;color:rgba(228,189,112,.035);font:300 320px Georgia;pointer-events:none}
+.profile-identity{position:relative;z-index:1}.profile-kicker{margin-bottom:13px}.profile-hero .hero{display:flex;align-items:center;gap:17px;margin:0}.profile-hero .hero h1{font-size:clamp(35px,4vw,52px)!important;margin:0 0 4px!important}.avatar{width:76px;height:76px;border:1px solid rgba(255,255,255,.55);box-shadow:0 0 0 5px rgba(228,189,112,.09),0 10px 28px #0005;background:linear-gradient(145deg,#f2d89e,#a77b38);font:700 29px var(--font-display)}
+.profile-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.profile-tags span{padding:6px 10px;border:1px solid rgba(178,194,197,.16);border-radius:99px;background:rgba(4,11,14,.28);color:#bac6c0;font-size:10px}
+.profile-feature{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-end;gap:5px;min-width:210px;padding:18px 22px;border:1px solid rgba(228,189,112,.2);border-radius:14px;background:rgba(5,12,15,.36)}
+.profile-feature small{font-size:9px;font-weight:800;letter-spacing:.16em;color:var(--muted)}.profile-feature strong{font:600 clamp(28px,3vw,38px) var(--font-display)}.profile-feature>span{font-size:10px;color:#a6b5ad}
+.profile-stats{padding:4px 0 14px}.profile-section-heading{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:8px 0 13px}.profile-section-heading h2{margin:5px 0 0}.profile-section-heading>span{font-size:10px}
+.profile-stats .metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.profile-stats .metric{min-height:104px;padding:15px!important;border:1px solid var(--stroke)!important;border-radius:13px!important;background:linear-gradient(145deg,#17262d,#101b21)!important}.profile-stats .metric .k{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#92a39e}.profile-stats .metric .v{font:600 clamp(19px,2vw,25px) var(--font-display);color:#e8d4a9}.profile-stats .metric .sub{font-size:10px;color:#81918f}
+.profile-panel{margin-top:16px}.profile-panel h2{margin:4px 0 12px}.profile-panel .results{gap:10px;padding-top:6px}.profile-panel .result{grid-template-columns:110px minmax(0,1fr) 90px;gap:14px;padding:7px 0;font-size:11px}.profile-panel .track{height:8px;background:#24343a}.profile-panel .fill{background:linear-gradient(90deg,#987b46,#ebd092);box-shadow:0 0 12px rgba(228,189,112,.18)}.profile-panel .fill.loss{background:linear-gradient(90deg,#743f3c,#d47b70)}
+/* Season archive */
+.season-masthead{display:flex;align-items:flex-end;justify-content:space-between;gap:25px;padding:clamp(25px,4vw,42px);margin-bottom:17px;border:1px solid rgba(228,189,112,.22);border-radius:21px;background:radial-gradient(ellipse at 90% 0,rgba(49,113,84,.2),transparent 48%),linear-gradient(120deg,#192a30,#0f1a20)}
+.season-masthead h1{margin:8px 0!important;font-size:clamp(36px,4.5vw,56px)!important}.season-masthead h1 em,.season-overview h2 em,.compare-masthead h1 em{color:var(--accent);font-style:italic}.season-masthead p{max-width:580px;margin:0;font-size:12px}
+.season-picker{display:flex;flex-direction:column;gap:7px;min-width:180px}.season-picker span{font-size:9px;letter-spacing:.16em;color:var(--muted);font-weight:800}.season-picker select{min-height:46px}
+.season-overview{padding:clamp(22px,3vw,34px);margin-bottom:16px;border:1px solid rgba(228,189,112,.25);border-radius:18px;background:radial-gradient(ellipse at 82% 0,rgba(228,189,112,.1),transparent 44%),linear-gradient(140deg,#1b2a30,#101b20)}
+.season-overview-top{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:23px}.season-overview h2{font-size:34px!important;margin:6px 0 4px}.season-overview h2 em{font-weight:400}.season-overview-top p{margin:0}
+.season-champion{display:flex;flex-direction:column;gap:5px;min-width:220px;padding:15px 18px;border:1px solid rgba(228,189,112,.24);border-radius:12px;background:rgba(5,12,15,.32)}.season-champion small{font-size:9px;font-weight:800;letter-spacing:.15em;color:var(--accent)}.season-champion b{font:600 23px var(--font-display)}.season-champion b a{color:#f2e5cc}.season-champion span{font-size:10px;color:var(--muted)}
+.season-overview .metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.season-overview .metric{padding:13px!important;border:1px solid rgba(178,194,197,.12)!important;border-radius:11px!important;background:rgba(4,11,14,.27)!important}.season-overview .metric .k{font-size:9px;letter-spacing:.1em;text-transform:uppercase}.season-overview .metric .v{font:600 22px var(--font-display);color:#f0dfbd}
+.season-panel h2{margin:5px 0 15px}.season-rankings{padding-top:25px!important}
+/* Rivalry index */
+.compare-masthead{padding:clamp(24px,4vw,40px);margin-bottom:17px;border:1px solid rgba(228,189,112,.24);border-radius:21px;background:radial-gradient(ellipse at 88% 30%,rgba(51,116,85,.22),transparent 45%),linear-gradient(120deg,#192a30,#0f1a20)}
+.compare-masthead h1{margin:8px 0!important;font-size:clamp(38px,4.5vw,56px)!important}.compare-masthead h1 em{font-weight:400}.compare-masthead>p{max-width:650px;font-size:12px;margin:0 0 22px}
+.compare-masthead .controls{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:12px;padding:17px;border:1px solid rgba(178,194,197,.14);border-radius:13px;background:rgba(5,12,15,.35)}
+.compare-masthead label{display:flex;flex-direction:column;gap:7px;color:#a9b6b0;font-size:10px;font-weight:700;letter-spacing:.06em}.compare-masthead select{width:100%;min-height:47px}.compare-masthead button{height:47px;min-width:120px}
+.compare-masthead #load-status{margin:11px 0 0;font-size:10px}
+#app>.panel .duel{padding:18px 0 22px;border-bottom:1px solid var(--stroke)}.duel .name{font:600 clamp(24px,3vw,38px) var(--font-display);color:#f1dfbd}.duel .versus{font-size:9px;font-weight:800;letter-spacing:.16em;color:var(--accent)}
+#app>.panel .metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}#app>.panel .metric{padding:14px!important;border:1px solid var(--stroke)!important;border-radius:12px!important;background:linear-gradient(145deg,#192930,#101a20)!important}#app>.panel .metric .k{font-size:9px;color:#9eaca5}#app>.panel .metric .v{font:600 21px var(--font-display);color:#e8d7b5}
+#app>.panel h2{margin:5px 0 14px}
+/* Tournament command centre: felt table, information hierarchy, action affordances */
+body:has(.tournament-site-header){display:block!important;height:auto!important;min-height:100vh;overflow-x:hidden!important;overflow-y:auto!important;padding:0!important}
+body:has(.tournament-site-header) #app{width:min(1480px,100%);margin:0 auto;padding:0 clamp(14px,2.5vw,34px) 36px}
+.tournament-intro{padding:24px 28px;margin-bottom:13px}
+.tournament-intro h1{font-size:clamp(29px,3.4vw,42px)!important}
+.tournament-intro p{font-size:12px}
+.tournament-intro+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 13px;margin-bottom:15px}
+.tournament-intro+.bar .tot{display:flex;align-items:center;gap:12px;font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:#9eaca5}
+.tournament-intro+.bar .tot b{font:600 19px var(--font-display);color:#f0dfbd}
+.tournament-intro+.bar .host.bar{display:flex;align-items:center;gap:6px;margin:0}
+.tournament-intro+.bar button{font-size:10px!important;padding:8px 11px!important;min-height:34px}
+.tournament-intro~.grid{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:14px;align-items:start}
+.tournament-intro~.grid>.panel,.tournament-intro~.grid .side>.panel{padding:20px!important;border-radius:16px!important;background:linear-gradient(145deg,#17262d,#101a20)!important}
+.tournament-intro~.grid>.timer{grid-column:1/-1;padding:22px 25px!important;border:1px solid rgba(228,189,112,.25)!important;background:radial-gradient(ellipse at 50% 0,rgba(46,125,89,.25),transparent 66%),linear-gradient(140deg,#172c2c,#101b20)!important}
+.tournament-intro~.grid .tmain{display:flex;align-items:center;justify-content:center;gap:clamp(24px,5vw,70px)}
+.tournament-intro~.grid #clock{font-family:var(--font-ui)!important;font-size:clamp(54px,8vw,90px)!important;letter-spacing:-.06em;font-weight:700}
+.tournament-intro~.grid .tinfo{text-align:left}
+.tournament-intro~.grid .lv{font-size:10px;text-transform:uppercase;letter-spacing:.18em}
+.tournament-intro~.grid .blinds{font:600 clamp(30px,4vw,43px) var(--font-display);color:#efdbb4}
+.tournament-intro~.grid .next{font-size:11px}
+.tournament-intro~.grid .ctl{gap:7px;margin-top:16px}
+.tournament-intro~.grid .ctl button{min-height:38px;padding:8px 13px!important;font-size:11px!important}
+.tournament-intro~.grid>.panel:not(.timer){min-width:0}
+.tournament-intro~.grid .pl.hd{padding:8px 5px;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#82948e}
+.tournament-intro~.grid .pl:not(.hd){padding:12px 8px;border-bottom:1px solid rgba(178,194,197,.09);font-size:12px;transition:background .16s ease}
+.tournament-intro~.grid .pl:not(.hd):hover{background:rgba(228,189,112,.045)}
+.tournament-intro~.grid .pl .nm{font-weight:700;color:#e9e9df}
+.tournament-intro~.grid .pl.out{opacity:.42}
+.tournament-intro~.grid .pl .acts button{font-size:9px!important;min-height:27px;padding:5px 8px!important;border-radius:7px!important}
+.tournament-intro~.grid .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tournament-intro~.grid .stats .stat{display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid var(--stroke);border-radius:11px;background:rgba(5,12,15,.3);font-size:10px;color:#9eaca5}
+.tournament-intro~.grid .stats .stat b{font:600 23px var(--font-display);color:#ead9b6}
+.tournament-intro~.grid .pods .hh{display:flex;align-items:center;justify-content:space-between;font-size:11px}
+.tournament-intro~.grid .pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.tournament-intro~.grid .pods .pc{min-width:0;padding:11px 8px;border:1px solid rgba(228,189,112,.16);border-radius:10px;background:rgba(5,12,15,.3);text-align:center}
+.tournament-intro~.grid .pods .pc small{font-size:9px;letter-spacing:.1em;color:var(--muted)}
+.tournament-intro~.grid .pods .pc .pn{min-height:35px;margin:4px 0;font-size:10px;color:#dce1d7;overflow-wrap:anywhere}
+.tournament-intro~.grid .pods .pc b{font:600 18px var(--font-display);color:#ecd9b2}
+.tournament-intro~.grid .sep{margin-top:17px;padding-top:14px;border-top:1px solid var(--stroke)}
+.setup-modal{border-radius:20px!important}
+@media(max-width:980px){.dashboard-grid{grid-template-columns:minmax(0,1fr) 270px}.profile-stats .metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.dashboard-grid{grid-template-columns:1fr}.dashboard-aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.aside-links{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.profile-hero{align-items:flex-start;flex-direction:column}.profile-feature{align-items:flex-start;width:100%;min-width:0}.profile-stats .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.season-masthead{align-items:flex-start;flex-direction:column}.season-picker{width:100%}.season-picker select{width:100%}.season-overview-top{align-items:flex-start;flex-direction:column}.season-champion{width:100%}.compare-masthead .controls{grid-template-columns:1fr 1fr}.compare-masthead .controls button{grid-column:1/-1}.tournament-intro~.grid{grid-template-columns:1fr}.tournament-intro~.grid .tmain{gap:22px}}
+@media(max-width:560px){main{padding:0 12px}.league-hero{min-height:0;padding:27px 22px 52px}.hero-copy h1{font-size:45px!important}.hero-ornament{height:195px;width:255px}.league-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.league-metric{min-height:94px}.dashboard-aside{grid-template-columns:1fr}.aside-links{grid-template-columns:1fr}.profile-hero{padding:22px}.profile-hero .hero{align-items:center}.profile-hero .hero h1{font-size:34px!important}.profile-tags{gap:5px}.profile-tags span{font-size:9px}.profile-stats .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-stats .metric{min-height:92px}.profile-section-heading{align-items:flex-start;flex-direction:column}.season-masthead{padding:23px}.season-overview{padding:18px}.season-overview .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.compare-masthead{padding:20px}.compare-masthead .controls{grid-template-columns:1fr}.compare-masthead .controls button{grid-column:auto}.compare-masthead .controls{padding:12px}.tournament-intro{padding:18px}.tournament-intro+.bar{align-items:flex-start;flex-direction:column}.tournament-intro+.bar .host.bar{flex-wrap:wrap}.tournament-intro~.grid>.timer{padding:16px!important}.tournament-intro~.grid .tmain{flex-direction:column;gap:6px}.tournament-intro~.grid .tinfo{text-align:center}.tournament-intro~.grid .ctl button{flex:1}.tournament-intro~.grid .pl{grid-template-columns:1.2fr repeat(3,minmax(0,.6fr))!important}.tournament-intro~.grid .pl.hd span:nth-child(n+5),.tournament-intro~.grid .pl:not(.hd)>span:nth-child(n+5){display:none}.tournament-intro~.grid .pl .acts{grid-column:1/-1;justify-content:flex-start;flex-wrap:wrap}.tournament-intro~.grid .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.live-pulse{animation:none}}
