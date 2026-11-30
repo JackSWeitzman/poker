@@ -9,9 +9,13 @@ let accessKeysExpiry = 0;
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin");
-    const allowedOrigin = env.ALLOWED_ORIGIN;
+    const requestOrigin = new URL(request.url).origin;
+    // The public tournament page is cross-origin; the admin UI is served by
+    // this Worker and therefore uses its own origin. Do not allow arbitrary
+    // origins, and never rely on CORS as an authentication mechanism.
+    const allowedOrigin = [env.ALLOWED_ORIGIN, requestOrigin].filter(Boolean);
 
-    if (origin && allowedOrigin && origin !== allowedOrigin) {
+    if (origin && !allowedOrigin.includes(origin)) {
       return json({ error: "Origin not allowed." }, 403, origin, allowedOrigin);
     }
 
@@ -26,6 +30,12 @@ export default {
     const path = url.pathname.replace(/\/+$/, "") || "/";
 
     try {
+      if ((path === "/admin" || path === "/admin.html") && request.method === "GET") {
+        if (!env.ASSETS) return json({ error: "Admin interface assets are not configured." }, 503, origin, allowedOrigin);
+        const assetUrl = new URL("/admin.html", request.url);
+        return env.ASSETS.fetch(new Request(assetUrl, request));
+      }
+
       if (path === "/health" && request.method === "GET") {
         return json({ ok: true, service: "poker-tournament-api" }, 200, origin, allowedOrigin);
       }
@@ -165,8 +175,9 @@ function corsHeaders(origin, allowedOrigin) {
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin"
   };
-  if (origin && allowedOrigin && origin === allowedOrigin) {
-    headers["Access-Control-Allow-Origin"] = allowedOrigin;
+  const allowed = Array.isArray(allowedOrigin) ? allowedOrigin : [allowedOrigin];
+  if (origin && allowed.includes(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
   }
   return headers;
 }
