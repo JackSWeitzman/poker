@@ -59,6 +59,19 @@ export default {
         if (authError) return json({ error: authError }, 401, origin, allowedOrigin);
       }
 
+      if ((path === "/admin/tournaments" && request.method === "GET") ||
+          (/^\/admin\/tournaments\/[0-9]+$/.test(path) && request.method === "POST")) {
+        const authError = await authenticateAdmin(request, env);
+        if (authError) return json({ error: authError }, 401, origin, allowedOrigin);
+      }
+
+      if (path === "/admin/tournaments" && request.method === "GET") {
+        return await listAdminTournaments(env, origin, allowedOrigin);
+      }
+      if (/^\/admin\/tournaments\/[0-9]+$/.test(path) && request.method === "POST") {
+        return await proposeTournamentCorrection(request, Number(path.split("/").pop()), env, origin, allowedOrigin);
+      }
+
       if ((path === "/admin/league" && request.method === "GET") ||
           (path === "/admin/aliases" && request.method === "POST")) {
         const authError = await authenticateAdmin(request, env);
@@ -732,6 +745,98 @@ async function submitTournament(request, env, origin, allowedOrigin) {
       await queueRequest(env, "release", { claimId }).catch(() => {});
     }
   }
+}
+
+async function listAdminTournaments(env, origin, allowedOrigin) {
+  const { league } = await getLeague(env);
+  const tournaments = await Promise.all(league.games.map(async (game, index) => ({
+    index,
+    date: game.date,
+    preset: game.preset,
+    players: (game.players || []).length,
+    entries: game.entries ?? null,
+    prizePool: game.prizePool ?? null,
+    winner: game.players?.find(player => player.place === 1)?.name || "Unknown",
+    hash: await sha256(game),
+    game
+  })));
+  tournaments.sort((a, b) => b.date.localeCompare(a.date) || b.index - a.index);
+  return json({ tournaments }, 200, origin, allowedOrigin);
+}
+
+async function proposeTournamentCorrection(request, index, env, origin, allowedOrigin) {
+  const body = await readJsonBody(request);
+  if (!Number.isInteger(index) || index < 0 || !body || typeof body.originalHash !== "string" ||
+      !/^[a-f0-9]{64}$/.test(body.originalHash) || !body.tournament || typeof body.tournament !== "object" ||
+      Array.isArray(body.tournament)) {
+    return json({ error: "A valid tournament index, original hash and replacement tournament are required." }, 400, origin, allowedOrigin);
+  }
+
+  const validationError = validateTournament(body.tournament);
+  if (validationError) return json({ error: validationError }, 400, origin, allowedOrigin);
+
+  const { base } = repository(env);
+  const baseRef = await github(env, `/git/ref/heads/${encodeGitRef(base)}`);
+  const { league, sha: leagueSha } = await getLeague(env, baseRef.object.sha);
+  if (index >= league.games.length) {
+    return json({ error: "This tournament no longer exists at the selected position. Reload the archive and try again." }, 409, origin, allowedOrigin);
+  }
+  const currentHash = await sha256(league.games[index]);
+  if (currentHash !== body.originalHash) {
+    return json({ error: "This tournament has changed since it was loaded. Reload it before submitting a correction." }, 409, origin, allowedOrigin);
+  }
+
+  const replacement = body.tournament;
+  const duplicate = await Promise.all(league.games.map(async (game, gameIndex) =>
+    gameIndex !== index && await sha256(game) === await sha256(replacement)
+  ));
+  if (duplicate.some(Boolean)) {
+    return json({ error: "An identical tournament already exists elsewhere in the league." }, 409, origin, allowedOrigin);
+  }
+
+  const oldGame = league.games[index];
+  league.games[index] = replacement;
+  const branch = `admin/tournament-correction-${replacement.date}-${Date.now()}`;
+  await github(env, "/git/refs", {
+    method: "POST",
+    body: JSON.stringify({ ref: `refs/heads/${branch}`, sha: baseRef.object.sha })
+  });
+  await github(env, "/contents/league.json", {
+    method: "PUT",
+    body: JSON.stringify({
+      message: `Correct historical tournament ${oldGame.date}`,
+      content: encodeBase64Utf8(`${JSON.stringify(league, null, 2)}\n`),
+      sha: leagueSha,
+      branch
+    })
+  });
+  const pullRequest = await github(env, "/pulls", {
+    method: "POST",
+    body: JSON.stringify({
+      title: `Correct tournament: ${oldGame.date}`,
+      head: branch,
+      base,
+      body: [
+        "## Historical tournament correction",
+        "",
+        `- Original date: ${oldGame.date}`,
+        `- Updated date: ${replacement.date}`,
+        `- Original preset: ${oldGame.preset}`,
+        `- Updated preset: ${replacement.preset}`,
+        "",
+        "The replacement record passed the tournament validation rules.",
+        "The full tournament record, including events, deal details, payout schedule and player financials, is preserved in the proposed league data.",
+        "",
+        "Please inspect the diff carefully before merging. This PR does not change the live league until merged."
+      ].join("\n"),
+      maintainer_can_modify: false
+    })
+  });
+  return json({
+    ok: true,
+    message: "Tournament correction submitted for review.",
+    pullRequest: { number: pullRequest.number, url: pullRequest.html_url, title: pullRequest.title }
+  }, 201, origin, allowedOrigin);
 }
 
 async function proposeAliasUpdate(request, env, origin, allowedOrigin) {
