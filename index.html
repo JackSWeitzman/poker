@@ -57,18 +57,18 @@ function build(D){
   all.sort((a,b)=>b.q-a.q||(b.q?b.ppg-a.ppg:b.pts-a.pts));
   return{all,games,need}
 }
-function leaderboardRows(all,mode){
+function leaderboardRows(all,mode,need){
  const defs={
-  points:{label:'Points per game',desc:'The existing league scoring system. Minimum qualifying games apply.',show:p=>f(p.ppg),sort:(a,b)=>b.ppg-a.ppg},
-  profit:{label:'Career profit',desc:'Total recorded net profit/loss across all tournaments. Minimum qualifying games apply.',show:p=>sg(p.net),sort:(a,b)=>b.net-a.net},
-  roi:{label:'Return on investment',desc:'Career profit/loss divided by total buy-ins. Minimum qualifying games apply.',show:p=>(p.roi>=0?'+':'')+p.roi.toFixed(1)+'%',sort:(a,b)=>b.roi-a.roi},
-  wins:{label:'Most wins',desc:'Career tournament victories, with win rate as the tiebreaker.',show:p=>p.wins+' wins · '+p.winRate.toFixed(1)+'%',sort:(a,b)=>b.wins-a.wins||b.winRate-a.winRate},
-  podiums:{label:'Most podiums',desc:'Career top-three finishes, with podium rate as the tiebreaker.',show:p=>p.podiums+' podiums · '+p.podiumRate.toFixed(1)+'%',sort:(a,b)=>b.podiums-a.podiums||b.podiumRate-a.podiumRate},
+  points:{label:'Points per game',desc:'The existing league scoring system. Requires at least '+need+' tournaments.',show:p=>f(p.ppg),sort:(a,b)=>b.ppg-a.ppg},
+  profit:{label:'Career profit',desc:'Total recorded net profit/loss across all tournaments. Requires at least '+need+' tournaments.',show:p=>sg(p.net),sort:(a,b)=>b.net-a.net},
+  roi:{label:'Return on investment',desc:'Career profit/loss divided by total buy-ins. Requires at least '+need+' tournaments.',show:p=>(p.roi>=0?'+':'')+p.roi.toFixed(1)+'%',sort:(a,b)=>b.roi-a.roi},
+  wins:{label:'Most wins',desc:'Career tournament victories, with win rate as the tiebreaker. Requires at least '+need+' tournaments.',show:p=>p.wins+' wins · '+p.winRate.toFixed(1)+'%',sort:(a,b)=>b.wins-a.wins||b.winRate-a.winRate},
+  podiums:{label:'Most podiums',desc:'Career top-three finishes, with podium rate as the tiebreaker. Requires at least '+need+' tournaments.',show:p=>p.podiums+' podiums · '+p.podiumRate.toFixed(1)+'%',sort:(a,b)=>b.podiums-a.podiums||b.podiumRate-a.podiumRate},
   participation:{label:'Most active',desc:'Total tournaments played, followed by total money entered.',show:p=>p.games+' games · '+m(p.paid)+' buy-ins',sort:(a,b)=>b.games-a.games||b.paid-a.paid},
-  recent:{label:'Recent form (last 5)',desc:'Average league points per game across each player’s last five tournaments.',show:p=>p.recentPpg.toFixed(2)+' pts/game · '+sg(p.recentNet)+' net',sort:(a,b)=>b.recentPpg-a.recentPpg}
+  recent:{label:'Recent form (last 5)',desc:'Average league points per game across each player’s last five tournaments. Requires at least '+need+' tournaments overall.',show:p=>p.recentPpg.toFixed(2)+' pts/game · '+sg(p.recentNet)+' net',sort:(a,b)=>b.recentPpg-a.recentPpg}
  };
  const d=defs[mode]||defs.points;
- return{d,rows:all.slice().sort((a,b)=>a.q!==b.q?(a.q?-1:1):d.sort(a,b))};
+ return{d,rows:all.map(p=>({...p,eligible:mode==='participation'||p.q})).sort((a,b)=>a.eligible!==b.eligible?(a.eligible?-1:1):d.sort(a,b))};
 }
 function timeline(G){
   const ev=G.events||[];if(!ev.length)return'';
@@ -97,9 +97,9 @@ fetch('league.json',{cache:'no-cache'}).then(r=>r.json()).then(D=>{
 <div class="panel"><h2>Games</h2>${games.slice().reverse().map(G=>`<details><summary>${esc(G.date)} <span class="mut">· ${esc(G.preset||'')} · ${G.rows.length} players · won by ${playerLink((G.rows.find(x=>x.place===1)||{}).name||'?')}</span></summary>${gameHTML(G)}</details>`).join('')}</div>`
   const mode=$('#leaderboard-mode'),desc=$('#leaderboard-desc'),body=$('#leaderboard-body'),heading=$('#leaderboard-value-heading');
   function paintLeaderboard(){
-    const{d,rows}=leaderboardRows(all,mode.value);
+    const{d,rows}=leaderboardRows(all,mode.value,need);
     desc.textContent=d.desc;heading.textContent=d.label;
-    body.innerHTML=rows.map((p,i)=>`<tr class="${p.q?'':'dim'}"><td class="lb-rank">${p.q?i+1:'–'}</td><td><b>${playerLink(p.name)}</b></td><td class="n">${p.games}</td><td class="n">${d.show(p)}</td></tr>`).join('');
+    let rank=0;body.innerHTML=rows.map(p=>`<tr class="${p.eligible?'':'dim'}"><td class="lb-rank">${p.eligible?++rank:'–'}</td><td><b>${playerLink(p.name)}</b></td><td class="n">${p.games}</td><td class="n">${d.show(p)}</td></tr>`).join('');
   }
   mode.addEventListener('change',paintLeaderboard);paintLeaderboard();
 }).catch(e=>{$('#app').innerHTML='<div class="panel"><p class="neg">Could not load league.json. This page needs to be served from GitHub Pages or a local server, not opened as a file.</p></div>'});
