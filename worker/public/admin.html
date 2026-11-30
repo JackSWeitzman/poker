@@ -29,8 +29,8 @@ a{color:var(--gold)}.small{font-size:13px;color:var(--muted)}#status{min-height:
     <h2 id="identity-title">Player identity & aliases</h2>
     <p>Use this to combine historical spellings or nicknames under one canonical player profile. Existing tournament records remain unchanged.</p>
     <div id="identity-status" class="small" role="status" aria-live="polite">Loading player identities…</div>
-    <label for="aliases-json" class="small">Alias mapping (JSON). Each key is the canonical player name and each value is an array of alternate names.</label>
-    <textarea id="aliases-json" spellcheck="false" rows="12" style="display:block;width:100%;margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:8px;background:#04170f;color:var(--text);font:13px/1.5 ui-monospace,monospace"></textarea>
+    <p class="small">Enter alternate spellings or nicknames separated by commas. Leave a player's field empty if they have no aliases.</p>
+    <div id="alias-editor" class="tablewrap"></div>
     <div class="actions"><button id="save-aliases" class="approve" type="button">Submit alias changes for review</button><button id="reload-aliases" class="quiet" type="button">Reload current aliases</button></div>
     <p class="small">Changes are submitted as a GitHub pull request. They do not take effect until you review and merge that PR.</p>
     <details><summary>Known players</summary><div id="known-players" class="meta"></div></details>
@@ -95,17 +95,21 @@ a{color:var(--gold)}.small{font-size:13px;color:var(--muted)}#status{min-height:
     $('save-aliases').disabled=true;
     try{
       const data=await api('/admin/league');
-      $('aliases-json').value=JSON.stringify(data.aliases||{},null,2);
-      $('known-players').innerHTML=(data.players||[]).map(name=>'<span class="pill">'+esc(name)+'</span>').join('');
-      $('identity-status').textContent=(data.players||[]).length+' canonical player names found.';
+      const aliases=data.aliases||{},players=data.players||[];
+      $('alias-editor').innerHTML='<table><thead><tr><th>Canonical player</th><th>Alternate names / aliases</th></tr></thead><tbody>'+
+        players.map(name=>'<tr><td><strong>'+esc(name)+'</strong></td><td><input data-canonical="'+esc(name)+'" aria-label="Aliases for '+esc(name)+'" value="'+esc((aliases[name]||[]).join(', '))+'" placeholder="e.g. nickname, alternate spelling" style="width:100%;min-width:220px;padding:8px;border:1px solid var(--line);border-radius:7px;background:#04170f;color:var(--text)"></td></tr>').join('')+
+        '</tbody></table>';
+      $('identity-status').textContent=players.length+' canonical player names found.';
     }catch(error){
       $('identity-status').innerHTML='<span class="error">'+esc(error.message)+'</span>';
     }finally{$('save-aliases').disabled=false;}
   }
   async function saveAliases(){
-    let aliases;
-    try{aliases=JSON.parse($('aliases-json').value||'{}');}
-    catch(error){$('identity-status').textContent='The alias mapping is not valid JSON.';return;}
+    const aliases={};
+    $('alias-editor').querySelectorAll('input[data-canonical]').forEach(input=>{
+      const values=input.value.split(',').map(value=>value.trim()).filter(Boolean);
+      if(values.length)aliases[input.dataset.canonical]=values;
+    });
     $('save-aliases').disabled=true;
     $('identity-status').textContent='Submitting alias changes for review…';
     try{
