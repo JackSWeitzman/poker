@@ -878,7 +878,7 @@ async function proposePlayerPhotos(request, env, origin, allowedOrigin) {
   for (const [rawName, image] of Object.entries(body.photos)) {
     const name = rawName.trim();
     if (!knownPlayers.has(name)) return json({ error: `Unknown canonical player: ${rawName}` }, 400, origin, allowedOrigin);
-    if (typeof image !== "string" || !/^data:image\\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(image)) {
+    if (typeof image !== "string" || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(image)) {
       return json({ error: `The photo for ${name} must be a JPEG image.` }, 400, origin, allowedOrigin);
     }
     if (image.length > 70000) return json({ error: `The photo for ${name} is too large. Please use a smaller image.` }, 413, origin, allowedOrigin);
@@ -900,7 +900,7 @@ async function proposePlayerPhotos(request, env, origin, allowedOrigin) {
     method: "PUT",
     body: JSON.stringify({
       message: "Update synchronized player profile photos",
-      content: encodeBase64Utf8(`${JSON.stringify(cleanPhotos, null, 2)}\\n`),
+      content: encodeBase64Utf8(`${JSON.stringify(cleanPhotos, null, 2)}\n`),
       sha: photosSha,
       branch
     })
@@ -920,7 +920,7 @@ async function proposePlayerPhotos(request, env, origin, allowedOrigin) {
         "No tournament results, player identities, scoring, or financial records are changed.",
         "",
         "Please review the player-to-photo assignments before merging."
-      ].join("\\n"),
+      ].join("\n"),
       maintainer_can_modify: false
     })
   });
