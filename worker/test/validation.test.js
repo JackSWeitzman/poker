@@ -104,6 +104,45 @@ test("preserves event history without interpreting it", () => {
   assert.equal(game.events.length, 2);
 });
 
+test("accepts optional tournament deal and payout metadata", () => {
+  const game = validTournament();
+  game.payoutSchedule = [20, 10];
+  game.deal = {
+    method: "icm",
+    dealPool: 20,
+    contestedPool: 10,
+    players: [
+      { id: 1, name: "Jack", chips: 80000, amount: 12 },
+      { id: 2, name: "Cian", chips: 20000, amount: 8 }
+    ],
+    sourcePayouts: [20, 10],
+    remainingPayouts: [20, 10],
+    contestedPayouts: [6, 4],
+    agreedAt: "2026-11-30T20:00:00.000Z"
+  };
+  assert.equal(validateTournament(game), null);
+  assert.equal(game.deal.method, "icm");
+  assert.deepEqual(game.deal.contestedPayouts, [6, 4]);
+});
+
+test("ICM deal helper uses chip counts and the remaining payout schedule", () => {
+  const html = readFileSync(new URL("../../poker-night.html", import.meta.url), "utf8");
+  const script = html.match(/<script>([\\s\\S]*?)<\\/script>/i)?.[1];
+  assert.ok(script, "tournament application script should exist");
+  const popcount = script.match(/function popcount\\([^\\n]+/);
+  const icm = script.match(/function icmEquities\\([^\\n]+/);
+  assert.ok(popcount && icm, "ICM calculation helpers should exist");
+  const calculate = new Function(popcount[0] + ";" + icm[0] + "; return icmEquities;")();
+  const headsUp = calculate([80, 20], [70, 30]);
+  assert.ok(Math.abs(headsUp[0] - 62) < 1e-9);
+  assert.ok(Math.abs(headsUp[1] - 38) < 1e-9);
+  const winnerTakeAll = calculate([80, 20], [100, 0]);
+  assert.ok(Math.abs(winnerTakeAll[0] - 80) < 1e-9);
+  assert.ok(Math.abs(winnerTakeAll[1] - 20) < 1e-9);
+  const threeWay = calculate([100, 100, 100], [50, 30, 20]);
+  assert.ok(threeWay.every(value => Math.abs(value - 100 / 3) < 1e-9));
+});
+
 test("canonical JSON is independent of object key order", () => {
   assert.equal(
     stableStringify({ b: 2, a: 1 }),
