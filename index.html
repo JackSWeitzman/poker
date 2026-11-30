@@ -26,8 +26,8 @@ details{border-bottom:1px solid #14543d;padding:6px 0}summary{cursor:pointer}
 .sum{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0;font-size:14px}.sum b{color:var(--gold)}
 ul.tl{list-style:none;margin:0;padding:0;font-size:14px}ul.tl li{padding:3px 0;border-bottom:1px solid #14543d}ul.tl .t{color:var(--mut);display:inline-block;min-width:150px}
 details details{border:0;padding:0;margin-top:6px}
-</style><link rel="stylesheet" href="theme.css?v=3"></head><body><main>
-<header class="site-header"><a class="brand" href="index.html" aria-label="League overview"><span class="brand-mark" aria-hidden="true">♠</span><span><b>LEAGUE</b><small>STANDINGS &amp; HISTORY</small></span></a><nav class="site-nav" aria-label="Main navigation"><a class="active" href="index.html">League</a><a href="leaderboards.html">Leaderboards</a><a href="compare.html">Head to head</a><a class="nav-cta" href="poker-night.html">Tournament <span>↗</span></a></nav></header>
+</style><link rel="stylesheet" href="theme.css?v=4"></head><body><main>
+<header class="site-header"><a class="brand" href="index.html" aria-label="League overview"><span class="brand-mark" aria-hidden="true">♠</span><span><b>LEAGUE</b><small>STANDINGS &amp; HISTORY</small></span></a><nav class="site-nav" aria-label="Main navigation"><a class="active" href="index.html">League</a><a href="players.html">Players</a><a href="leaderboards.html">Leaderboards</a><a href="compare.html">Head to head</a><a class="nav-cta" href="poker-night.html">Tournament <span>↗</span></a></nav></header>
 <div id="app"><p class="mut">Loading…</p></div>
 <p class="mut sm">Points per game: 1st = players + 5, 2nd = players + 2, 3rd = players, others = players beaten. Plus 1 point for playing, 1 point per elimination after rebuys closed (shared knockouts split the point), plus any awards.</p>
 </main>
@@ -86,9 +86,10 @@ function timeline(G){
     else if(e.type==='rebuysClosed')s='Rebuys closed';
     else if(e.type==='bounty')s=`${esc(list(e.by.map(id)))} drew ${m(e.v)}${e.split>1?' (split '+e.split+' ways)':''}`;
     else continue;
-    L.push(`<li><span class="t">${clock(e.at-t0)} · ${e.lvl?'L'+e.lvl+' '+esc(e.blinds):'Break'}</span>${s}</li>`)
+    const actualTime=Number.isFinite(Number(e.at))?new Date(Number(e.at)).toLocaleTimeString('en-IE',{hour:'2-digit',minute:'2-digit'}):'Time unavailable';
+    L.push(`<li><span class="t">${actualTime} local · ${clock(e.at-t0)} elapsed · ${e.lvl?'L'+e.lvl+' '+esc(e.blinds):'Break'}</span>${s}</li>`)
   }
-  return`<details><summary class="sm mut">Timeline</summary><ul class="tl">${L.join('')}</ul></details>`
+  return`<details><summary class="sm mut">Timeline · local clock and elapsed time</summary><ul class="tl">${L.join('')}</ul></details>`
 }
 function gameHTML(G){
   const rows=G.rows,aw=(G.awards||[]),w=rows.find(r=>r.place===1);

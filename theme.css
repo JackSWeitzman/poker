@@ -389,10 +389,10 @@ body:has(.tournament-site-header) #app{width:min(1480px,100%);margin:0 auto;padd
 .league-hero .hero-primary,.league-hero .hero-secondary{padding:8px 11px;font-size:10px}
 .league-hero .hero-ornament{width:160px;height:104px;transform:scale(.62);transform-origin:center}
 .league-hero .hero-foot{display:none}
-.latest-game h3{font-size:clamp(28px,3vw,36px)!important;line-height:1.08;margin:10px 0 7px!important;letter-spacing:-.025em}
+.latest-game h3{font-size:clamp(25px,2.7vw,32px)!important;line-height:1.08;margin:10px 0 7px!important;letter-spacing:-.025em}
 .latest-game h3 a{font-size:inherit!important;font-weight:700;color:#f5e5c7!important}
 .latest-game{padding:20px!important}
-@media(max-width:700px){.league-hero{grid-template-columns:minmax(0,1fr);padding:17px 18px}.league-hero .hero-ornament{display:none}.latest-game h3{font-size:29px!important}}
+@media(max-width:700px){.league-hero{grid-template-columns:minmax(0,1fr);padding:17px 18px}.league-hero .hero-ornament{display:none}.latest-game h3{font-size:26px!important}}
 
 
 /* Give archive disclosures comfortable breathing room */
@@ -400,3 +400,27 @@ body:has(.tournament-site-header) #app{width:min(1480px,100%);margin:0 auto;padd
 .games-panel details summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:10px 14px;border:1px solid rgba(148,166,177,.13);border-radius:10px;background:rgba(255,255,255,.025);line-height:1.5}
 .games-panel details[open] summary{margin-bottom:10px;border-color:rgba(228,189,112,.25);background:rgba(228,189,112,.055)}
 .games-panel details summary span{min-width:0}
+
+
+/* Player directory and larger player portraits */
+.site-nav{gap:4px}
+@media(max-width:650px){.site-nav{grid-template-columns:repeat(5,minmax(0,1fr))}.site-nav a{font-size:9px;padding:8px 2px}}
+.profile-hero .hero{align-items:center;gap:clamp(18px,3vw,30px)}
+.profile-hero .avatar{width:clamp(160px,20vw,224px);height:clamp(160px,20vw,224px);flex:none;border-radius:16px;overflow:hidden;border:1px solid rgba(228,189,112,.5);box-shadow:0 12px 34px rgba(0,0,0,.38),0 0 0 6px rgba(228,189,112,.08);font-size:54px}
+.profile-hero .avatar img{display:block;width:100%;height:100%;object-fit:cover}
+@media(max-width:760px){.profile-hero .hero{align-items:flex-start}.profile-hero .avatar{width:clamp(132px,34vw,176px);height:clamp(132px,34vw,176px)}}
+@media(max-width:560px){.profile-hero .hero{gap:14px}.profile-hero .avatar{width:116px;height:116px;border-radius:12px;font-size:34px}.profile-hero .hero h1{font-size:30px!important}}
+.players-page{padding:clamp(18px,3vw,30px)}
+.players-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:18px 0}
+.players-search{width:min(100%,360px);padding:12px 14px;border:1px solid var(--stroke);border-radius:10px;background:#0d191f;color:#f0f3ef;font:inherit}
+.players-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:16px}
+.player-card{display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(148,166,177,.17);border-radius:15px;background:linear-gradient(145deg,#17262d,#0d171d);color:inherit;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.player-card:hover{transform:translateY(-3px);border-color:rgba(228,189,112,.48);box-shadow:0 15px 32px rgba(0,0,0,.22)}
+.player-card-photo{position:relative;display:grid;place-items:center;aspect-ratio:1/1;overflow:hidden;background:radial-gradient(circle at 50% 35%,rgba(62,137,104,.28),transparent 65%),linear-gradient(145deg,#23353b,#101b21);color:#e8d4a9;font:600 52px Georgia,serif}
+.player-card-photo img{width:100%;height:100%;object-fit:cover}
+.player-card-info{padding:14px 15px 16px}
+.player-card-info h2{margin:0 0 8px;font-size:18px}
+.player-card-stats{display:flex;flex-wrap:wrap;gap:7px 12px;color:#9cacae;font-size:11px}
+.player-card-stats b{color:#e6d6b7;font-variant-numeric:tabular-nums}
+.players-empty{grid-column:1/-1;padding:30px;text-align:center;color:var(--mut)}
+@media(max-width:520px){.players-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.player-card-info{padding:11px}.player-card-info h2{font-size:15px}.player-card-stats{font-size:10px;gap:5px 8px}.player-card-photo{font-size:40px}}

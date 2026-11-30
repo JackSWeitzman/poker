@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Players · Poker League</title><link rel="stylesheet" href="theme.css?v=4"><style>body{padding:14px}main{max-width:1180px;margin:auto}.players-masthead{padding:clamp(22px,4vw,38px);margin-bottom:16px;border:1px solid rgba(228,189,112,.22);border-radius:18px;background:radial-gradient(ellipse at 90% 50%,rgba(43,112,82,.24),transparent 45%),linear-gradient(120deg,#1a2a30,#101a20 72%)}.players-masthead h1{margin:8px 0;font:500 clamp(32px,4vw,46px) Georgia,serif;color:#f1e3c8}.players-masthead p{margin:0;color:#9eafb8;font-size:13px;max-width:620px}</style></head>
+<body><main>
+<header class="site-header"><a class="brand" href="index.html" aria-label="League overview"><span class="brand-mark" aria-hidden="true">♠</span><span><b>LEAGUE</b><small>PLAYER DIRECTORY</small></span></a><nav class="site-nav" aria-label="Main navigation"><a href="index.html">League</a><a class="active" href="players.html">Players</a><a href="leaderboards.html">Leaderboards</a><a href="compare.html">Head to head</a><a class="nav-cta" href="poker-night.html">Tournament ↗</a></nav></header>
+<section class="players-masthead"><div class="section-kicker">THE LINE-UP</div><h1>Players</h1><p>Browse every player in the league, view their career record and see their official profile photo.</p></section>
+<section class="panel players-page"><div class="players-toolbar"><div><div class="section-kicker">PLAYER DIRECTORY</div><h2 id="players-count">Loading players…</h2></div><input id="players-search" class="players-search" type="search" placeholder="Search players…" aria-label="Search players"></div><div id="players-grid" class="players-grid"><div class="players-empty">Loading the player directory…</div></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let cards=[];
+function buildCards(league,photos){
+ const aliases=new Map();
+ Object.entries(league.aliases||{}).forEach(([canonical,list])=>(Array.isArray(list)?list:[]).forEach(alias=>aliases.set(String(alias).trim().toLowerCase(),canonical)));
+ const map=new Map();
+ (league.games||[]).forEach(game=>(game.players||[]).forEach(raw=>{
+  const original=String(raw.name||'').trim(),name=aliases.get(original.toLowerCase())||original;if(!name)return;
+  if(!map.has(name))map.set(name,{name,games:0,wins:0,podiums:0,net:0});
+  const p=map.get(name);p.games++;p.wins+=Number(raw.place)===1?1:0;p.podiums+=Number(raw.place)<=3?1:0;p.net+=Number(raw.net)||0;
+ }));
+ cards=[...map.values()].map(p=>({...p,photo:photos[p.name]||'',initials:p.name.trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()})).sort((a,b)=>a.name.localeCompare(b.name));
+}
+function render(){
+ const q=$('#players-search').value.trim().toLowerCase(),visible=cards.filter(p=>p.name.toLowerCase().includes(q));
+ $('#players-count').textContent=visible.length+' player'+(visible.length===1?'':'s')+(q?' found':' in the league');
+ $('#players-grid').innerHTML=visible.length?visible.map(p=>'<a class="player-card" href="player.html?name='+encodeURIComponent(p.name)+'"><div class="player-card-photo">'+(p.photo?'<img loading="lazy" src="'+esc(p.photo)+'" alt="'+esc(p.name)+'">':esc(p.initials))+'</div><div class="player-card-info"><h2>'+esc(p.name)+'</h2><div class="player-card-stats"><span><b>'+p.games+'</b> games</span><span><b>'+p.wins+'</b> wins</span><span><b>'+p.podiums+'</b> podiums</span></div></div></a>').join(''):'<div class="players-empty">No players match that search.</div>';
+}
+$('#players-search').addEventListener('input',render);
+Promise.all([fetch('league.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('League data unavailable');return r.json()}),fetch('player-photos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([league,photos])=>{buildCards(league,photos||{});render()}).catch(error=>{$('#players-count').textContent='Could not load players';$('#players-grid').innerHTML='<div class="players-empty">'+esc(error.message)+'</div>'});
+</script></body></html>
