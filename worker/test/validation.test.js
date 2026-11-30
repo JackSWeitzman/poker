@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateTournament, stableStringify, SubmissionQueue } from "../src/index.js";
+import worker, { validateTournament, stableStringify, SubmissionQueue } from "../src/index.js";
 
 function validTournament() {
   return {
@@ -147,4 +147,28 @@ test("Durable Object only allows the matching claim to attach a PR", async () =>
   await request("claim", { claimId: "owner", hash: "abc" });
   const response = await request("attach", { claimId: "intruder", pullRequest: 9 });
   assert.equal(response.status, 409);
+});
+
+
+test("same-origin admin requests are allowed alongside the public site origin", async () => {
+  const response = await worker.fetch(new Request("https://api.example.test/health", {
+    headers: { Origin: "https://api.example.test" }
+  }), { ALLOWED_ORIGIN: "https://jacksweitzman.github.io" });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), "https://api.example.test");
+});
+
+test("configured public tournament site origin is allowed", async () => {
+  const response = await worker.fetch(new Request("https://api.example.test/health", {
+    headers: { Origin: "https://jacksweitzman.github.io" }
+  }), { ALLOWED_ORIGIN: "https://jacksweitzman.github.io" });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), "https://jacksweitzman.github.io");
+});
+
+test("unconfigured cross-origin requests are rejected", async () => {
+  const response = await worker.fetch(new Request("https://api.example.test/health", {
+    headers: { Origin: "https://attacker.example" }
+  }), { ALLOWED_ORIGIN: "https://jacksweitzman.github.io" });
+  assert.equal(response.status, 403);
 });
