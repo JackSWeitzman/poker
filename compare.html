@@ -85,5 +85,5 @@ function load(D){
  $('#compare').addEventListener('click',compare);aSel.addEventListener('change',compare);bSel.addEventListener('change',compare);
  compare();
 }
-fetch('league.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error();return r.json()}).then(load).catch(()=>{$('#app').innerHTML='<section class="panel mut">Could not load league.json. Open this page through the published GitHub Pages site.</section>'});
+fetch('league.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('League data request failed');return r.json()}).then(load).catch(()=>{$('#load-status').textContent='Could not load the player list.';$('#app').innerHTML='<section class="panel mut">Could not load league.json. Refresh the page or open it through the published GitHub Pages site.</section>'});
 </script></body></html>
