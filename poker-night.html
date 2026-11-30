@@ -373,7 +373,7 @@ function setUI(d){
       </section>
       <section data-setup-panel="blinds" hidden>
         <div class="setup-section-title"><div><div class="setup-eyebrow">04 / GAME PACE</div><h3>Blind schedule</h3></div><p>Define each level in order. Add a duration after a blind level to override the default.</p></div>
-        <label class="setup-structure-label">Blind levels and breaks <small>One per line: <code>small blind / big blind [minutes]</code> or <code>break [minutes]</code></small><textarea id="c_struct" rows="13" spellcheck="false">${esc(c.struct)}</textarea></label>
+        <label class="setup-structure-label">Blind levels and breaks <small>One per line: <code>small blind / big blind [minutes]</code> or <code>break [minutes]</code></small><textarea id="c_struct" rows="13" spellcheck="false" oninput="setupPreview()">${esc(c.struct)}</textarea></label>
         <div class="setup-structure-stats"><div><small>Blind levels</small><b id="setup-levels">0</b></div><div><small>Scheduled breaks</small><b id="setup-breaks">0</b></div><div><small>First blinds</small><b id="setup-first-blinds">—</b></div></div>
       </section>
     </div>
