@@ -61,7 +61,7 @@ function build(D){
  for(const k in (D.aliases||{}))(D.aliases[k]||[]).forEach(a=>aliases[a.toLowerCase()]=k);
  const canonical=n=>aliases[String(n||'').toLowerCase()]||n;
  const players={};
- const ensure=name=>players[name]||(players[name]={name,games:[],paid:0,prize:0,bounties:0,net:0,points:0,wins:0,podiums:0,cashes:0,rebuys:0,elims:0,hardElims:0,finish:0,eliminated:{},eliminatedHard:{},eliminatedBy:{},eliminatedByHard:{},eventElims:0,eventHardElims:0});
+ const ensure=name=>players[name]||(players[name]={name,games:[],paid:0,prize:0,bounties:0,net:0,points:0,wins:0,podiums:0,cashes:0,rebuys:0,elims:0,hardElims:0,finish:0,eliminated:{},eliminatedHard:{},eliminatedBy:{},eliminatedByHard:{}});
  (D.games||D.nights||[]).forEach(G=>{
   const count=(G.players||[]).length;
   (G.players||[]).forEach(p=>{
@@ -81,11 +81,9 @@ function build(D){
    killers.forEach(killerName=>{
     const killer=ensure(killerName);
     killer.eliminated[victim]=(killer.eliminated[victim]||0)+credit;
-    killer.eventElims+=credit;
     loser.eliminatedBy[killerName]=(loser.eliminatedBy[killerName]||0)+credit;
     if(e.hard){
      killer.eliminatedHard[victim]=(killer.eliminatedHard[victim]||0)+credit;
-     killer.eventHardElims+=credit;
      loser.eliminatedByHard[killerName]=(loser.eliminatedByHard[killerName]||0)+credit;
     }
    });
