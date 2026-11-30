@@ -48,7 +48,7 @@ function normaliseLeague(data){
    const awards=Array.isArray(game.awards)?game.awards.filter(award=>canonical(award.player)===name).reduce((sum,award)=>sum+(Number(award.points)||0),0):0;
    return {...player,name,place,points:pointsFor(place,field)+(Number(player.hardElims)||0)+1+awards,net:Number(player.net)||0,paid:Number(player.paid)||0,elims:Number(player.elims)||0};
   });
-  return {...game,date:String(game.date||''),players,events:Array.isArray(game.events)?game.events:[]};
+  return {...game,date:String(game.date||''),players,events:Array.isArray(game.events)?game.events.map(event=>({...event,p:canonical(event.p),by:Array.isArray(event.by)?event.by.map(canonical):[]})):[]};
  });
 }
 function setStatus(message){const status=$('#load-status');if(status)status.textContent=message}
