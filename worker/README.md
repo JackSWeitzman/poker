@@ -48,8 +48,9 @@ and its own origin for the same-origin administrator interface.
 The dashboard is served from the Worker at `/admin`. Open that URL only
 after deployment and Access setup.
 
-Create a Cloudflare Access self-hosted application for the Worker hostname.
-Protect at least these paths:
+Create a Cloudflare Access self-hosted application for the deployed
+Worker hostname (a `workers.dev` hostname is supported). Configure the
+application to protect these paths:
 
 - `/admin`
 - `/admin.html`
@@ -58,7 +59,14 @@ Protect at least these paths:
 - `/reject/*`
 
 Use an allow policy restricted to your administrator identity. Do not make
-these routes publicly accessible. The Worker independently validates the
+these routes publicly accessible. Prefer path-based protection so the
+public `/health` and `/submit` routes remain reachable. If you instead
+enable Worker-level Access for the entire Worker, add explicit public
+bypass policies for `/health` and `/submit` or tournament submissions
+will be blocked before they reach the Worker.
+
+Cloudflare supports Access on a Worker, a `workers.dev` hostname, a
+custom domain, or a specific path. The Worker independently validates the
 Cloudflare Access JWT on every administrative API request, so Access at
 the edge is not the only check.
 
