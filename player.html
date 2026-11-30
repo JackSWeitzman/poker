@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Player Profile · Poker League</title>
+<style>
+:root{--bg:#06231a;--panel:#0b3326;--line:#1f6a4e;--gold:#e3b94f;--tx:#f1f5ef;--mut:#86b39e}
+*{box-sizing:border-box}
+body{margin:0;padding:14px;min-height:100vh;color:var(--tx);font-family:"Trebuchet MS","Segoe UI",sans-serif;background:radial-gradient(ellipse at 50% -10%,#14604a,var(--bg) 65%)}
+main{max-width:1000px;margin:0 auto}
+a{color:var(--gold)}
+h1,h2{font-family:Georgia,serif;color:var(--gold);margin:0 0 10px}
+h3{color:var(--gold);font-size:14px;margin:14px 0 6px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.panel{background:rgba(7,38,28,.82);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.mut{color:var(--mut)}.sm{font-size:13px}.pos{color:#6fe3a0}.neg{color:#ff8b82}
+.hero{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.avatar{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;flex:none;background:linear-gradient(145deg,#e3b94f,#9a7021);color:#2a1d00;font:700 26px Georgia,serif}
+.hero h1{font-size:clamp(28px,5vw,42px);margin:0}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.metric{background:#05241a;border:1px solid #14543d;border-radius:9px;padding:11px;min-width:0}
+.metric .k{font-size:12px;color:var(--mut)}.metric .v{font:700 clamp(18px,2.7vw,25px) Georgia,serif;color:var(--gold);margin-top:5px;overflow-wrap:anywhere}
+.metric .sub{font-size:11px;color:var(--mut);margin-top:3px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:8px 6px;text-align:left;border-bottom:1px solid #14543d;white-space:nowrap}
+th{color:var(--mut);font-size:13px;font-weight:400}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+tr:hover td{background:#ffffff08}
+.results{display:grid;gap:7px}
+.result{display:grid;grid-template-columns:105px 1fr auto;align-items:center;gap:10px;font-size:13px}
+.track{height:9px;background:#05241a;border-radius:99px;overflow:hidden}
+.fill{height:100%;border-radius:99px;background:var(--gold)}
+.fill.loss{background:#b9574f}
+.empty{padding:24px;text-align:center;color:var(--mut)}
+@media(max-width:680px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.result{grid-template-columns:82px 1fr auto}}
+</style></head><body><main>
+<div class="top"><a href="index.html">← Back to league</a><a href="poker-night.html">Tournament tool →</a></div>
+<div id="app"><div class="panel empty">Loading player profile…</div></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=v=>(v<0?'−':'')+'€'+Math.abs(v).toFixed(2);
+const num=v=>Number.isFinite(+v)?+v:0;
+const fixed=v=>num(v).toFixed(2);
+const placePoints=(p,n)=>p===1?n+5:p===2?n+2:p===3?n:n-p;
+const fmtDate=s=>{const d=new Date(s+'T12:00:00');return Number.isNaN(d.getTime())?s:d.toLocaleDateString('en-IE',{day:'numeric',month:'short',year:'numeric'})};
+function build(D){
+ const aliases={};
+ for(const k in (D.aliases||{}))(D.aliases[k]||[]).forEach(a=>aliases[a.toLowerCase()]=k);
+ const canonical=n=>aliases[String(n||'').toLowerCase()]||n;
+ const players={};
+ (D.games||D.nights||[]).forEach(G=>{
+  const count=(G.players||[]).length;
+  (G.players||[]).forEach(p=>{
+   const name=canonical(p.name);
+   const awards=(G.awards||[]).filter(a=>canonical(a.player)===name).reduce((s,a)=>s+num(a.points),0);
+   const points=placePoints(num(p.place),count)+num(p.hardElims)+1+awards;
+   const row={date:G.date||'',place:num(p.place),field:count,points:points,paid:num(p.paid),prize:num(p.prize),bounties:num(p.bounties),net:num(p.net),rebuys:num(p.rebuys),elims:num(p.elims),hardElims:num(p.hardElims),preset:G.preset||'Poker night'};
+   if(!players[name])players[name]={name:name,games:[],paid:0,prize:0,bounties:0,net:0,points:0,wins:0,podiums:0,cashes:0,rebuys:0,elims:0,hardElims:0,finish:0};
+   const s=players[name];s.games.push(row);s.paid+=row.paid;s.prize+=row.prize;s.bounties+=row.bounties;s.net+=row.net;s.points+=row.points;s.finish+=row.place;s.rebuys+=row.rebuys;s.elims+=row.elims;s.hardElims+=row.hardElims;
+   if(row.place===1)s.wins++;
+   if(row.place<=3)s.podiums++;
+   if(row.prize+row.bounties>0)s.cashes++;
+  });
+ });
+ return players;
+}
+function render(D){
+ const players=build(D),requested=new URLSearchParams(location.search).get('name')||'';
+ const key=Object.keys(players).find(n=>n.toLowerCase()===requested.toLowerCase());
+ const p=key?players[key]:null;
+ if(!p){$('#app').innerHTML='<div class="panel empty"><h2>Player not found</h2><p>No player named “'+esc(requested)+'” exists in the league history.</p><a href="index.html">Return to standings</a></div>';return}
+ const games=p.games.slice().sort((a,b)=>a.date.localeCompare(b.date));
+ const recent=games.slice(-8).reverse();
+ const max=Math.max(1,...recent.map(g=>Math.abs(g.net)));
+ const roi=p.paid>0?p.net/p.paid*100:0;
+ const avg=p.finish/p.games.length;
+ const initials=p.name.trim().split(/\s+/).slice(0,2).map(s=>s[0]||'').join('').toUpperCase();
+ const stats=[
+  ['Games played',games.length,'Tournament appearances'],
+  ['Wins',p.wins,(p.wins/games.length*100).toFixed(1)+'% win rate'],
+  ['Podiums',p.podiums,(p.podiums/games.length*100).toFixed(1)+'% top-three finishes'],
+  ['Average finish',avg.toFixed(2),'Across all tournaments'],
+  ['Total profit/loss',money(p.net),'Net tournament result'],
+  ['Return on investment',(roi>=0?'+':'')+roi.toFixed(1)+'%','Profit/loss ÷ total buy-ins'],
+  ['Total buy-ins',money(p.paid),'Including rebuys'],
+  ['Total winnings',money(p.prize+p.bounties),'Prizes and bounties'],
+  ['Points per game',fixed(p.points/games.length),'League scoring average'],
+  ['Eliminations',p.elims,'All recorded knockouts'],
+  ['Hard eliminations',p.hardElims,'After rebuys closed'],
+  ['Rebuys',p.rebuys,'Across all tournaments']
+ ];
+ const statHtml=stats.map(s=>'<div class="metric"><div class="k">'+s[0]+'</div><div class="v">'+s[1]+'</div><div class="sub">'+s[2]+'</div></div>').join('');
+ const rows=games.slice().reverse().map(g=>'<tr><td>'+esc(fmtDate(g.date))+'</td><td>'+esc(g.preset)+'</td><td class="n">'+g.place+' / '+g.field+'</td><td class="n">'+fixed(g.points)+'</td><td class="n">'+money(g.paid)+'</td><td class="n">'+money(g.prize+g.bounties)+'</td><td class="n '+(g.net>=0?'pos':'neg')+'">'+money(g.net)+'</td></tr>').join('');
+ const bars=recent.map(g=>'<div class="result"><span>'+esc(fmtDate(g.date))+'</span><div class="track"><div class="fill '+(g.net<0?'loss':'')+'" style="width:'+Math.max(3,Math.abs(g.net)/max*100)+'%"></div></div><b class="'+(g.net>=0?'pos':'neg')+'">'+(g.net>0?'+':'')+money(g.net)+'</b></div>').join('');
+ $('#app').innerHTML='<section class="panel"><div class="hero"><div class="avatar">'+esc(initials)+'</div><div><h1>'+esc(p.name)+'</h1><div class="mut">'+games.length+' tournament'+(games.length===1?'':'s')+' played · '+p.wins+' career win'+(p.wins===1?'':'s')+'</div></div></div><div class="metrics">'+statHtml+'</div></section>'+
+ '<section class="panel"><h2>Recent form</h2><p class="mut sm">Net result from the most recent '+recent.length+' tournaments, newest first.</p><div class="results">'+bars+'</div></section>'+
+ '<section class="panel"><h2>Tournament history</h2><div class="scroll"><table><thead><tr><th>Date</th><th>Tournament</th><th class="n">Finish</th><th class="n">Points</th><th class="n">Paid in</th><th class="n">Returned</th><th class="n">Profit/loss</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>';
+}
+fetch('league.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('League data unavailable');return r.json()}).then(render).catch(()=>{$('#app').innerHTML='<div class="panel empty">Could not load league.json. Open this page through the published GitHub Pages site.</div>'});
+</script></body></html>
