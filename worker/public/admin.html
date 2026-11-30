@@ -49,6 +49,14 @@ a{color:var(--gold)}.small{font-size:13px;color:var(--muted)}#status{min-height:
     <p class="small">Changes are submitted as a GitHub pull request. They do not take effect until you review and merge that PR.</p>
     <details><summary>Known players</summary><div id="known-players" class="meta"></div></details>
   </section>
+  <section class="card" aria-labelledby="photos-title">
+    <h2 id="photos-title">Player profile photos</h2>
+    <p>Set the official photo for each player. Images are resized and compressed before submission. Everyone will see the same photos after the review pull request is merged.</p>
+    <div id="photos-status" class="small" role="status" aria-live="polite">Loading player photos…</div>
+    <div id="photo-editor" class="tablewrap"></div>
+    <div class="actions"><button id="save-photos" class="approve" type="button" disabled>Submit photo changes for review</button><button id="reload-photos" class="quiet" type="button">Reload photos</button></div>
+    <p class="small">Photo changes are submitted as a GitHub pull request. They do not appear on the public site until you review and merge that PR.</p>
+  </section>
   <section id="pending" aria-live="polite"></section>
 </main>
 <script>
@@ -191,6 +199,52 @@ a{color:var(--gold)}.small{font-size:13px;color:var(--muted)}#status{min-height:
     }finally{$('save-aliases').disabled=false;}
   }
   $('save-aliases').addEventListener('click',saveAliases);
+  let photoPlayers=[],playerPhotos={};
+  async function compressPhoto(file){
+    if(!file||!file.type.startsWith('image/'))throw new Error('Choose a valid image file.');
+    const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Could not read image file.'));reader.readAsDataURL(file)});
+    const image=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('Could not decode image file.'));img.src=dataUrl});
+    const size=256,canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;
+    const ctx=canvas.getContext('2d'),scale=Math.max(size/image.width,size/image.height),width=image.width*scale,height=image.height*scale;
+    ctx.drawImage(image,(size-width)/2,(size-height)/2,width,height);
+    let quality=.82,result=canvas.toDataURL('image/jpeg',quality);
+    while(result.length>68000&&quality>.48){quality-=.08;result=canvas.toDataURL('image/jpeg',quality)}
+    if(result.length>70000)throw new Error('This image is still too large after compression. Choose a simpler or smaller image.');
+    return result;
+  }
+  function photoRow(name){
+    const src=playerPhotos[name]||'',initials=name.trim().split(/\\s+/).slice(0,2).map(part=>part[0]||'').join('').toUpperCase();
+    return '<tr><td><strong>'+esc(name)+'</strong></td><td><img data-photo-preview="'+esc(name)+'" src="'+(src?esc(src):'')+'" alt="" style="width:54px;height:54px;object-fit:cover;border-radius:50%;border:1px solid var(--line);'+(src?'':'display:none')+'"><span data-photo-initials="'+esc(name)+'" class="pill" style="'+(src?'display:none':'')+'">'+esc(initials)+'</span></td><td><input type="file" accept="image/*" data-photo-file="'+esc(name)+'" aria-label="Choose photo for '+esc(name)+'" style="max-width:230px"></td><td><label class="small"><input type="checkbox" data-photo-remove="'+esc(name)+'" '+(src?'':'disabled')+'> Remove current photo</label></td></tr>';
+  }
+  async function loadPlayerPhotos(){
+    $('reload-photos').disabled=true;$('save-photos').disabled=true;$('photos-status').textContent='Loading synchronized player photos…';
+    try{
+      const data=await api('/admin/player-photos');photoPlayers=data.players||[];playerPhotos=data.photos||{};
+      $('photo-editor').innerHTML='<table><thead><tr><th>Player</th><th>Current photo</th><th>Choose replacement</th><th>Remove</th></tr></thead><tbody>'+photoPlayers.map(photoRow).join('')+'</tbody></table>';
+      $('photos-status').textContent=photoPlayers.length+' players found. Choose any photos you want to add or replace.';
+      $('photo-editor').querySelectorAll('input[data-photo-file]').forEach(input=>input.addEventListener('change',()=>{
+        const file=input.files&&input.files[0],name=input.dataset.photoFile;if(!file)return;
+        const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const canvas=document.createElement('canvas');canvas.width=canvas.height=96;const ctx=canvas.getContext('2d'),scale=Math.max(96/img.width,96/img.height),w=img.width*scale,h=img.height*scale;ctx.drawImage(img,(96-w)/2,(96-h)/2,w,h);const preview=$('photo-editor').querySelector('[data-photo-preview="'+CSS.escape(name)+'"]'),initial=$('photo-editor').querySelector('[data-photo-initials="'+CSS.escape(name)+'"]');if(preview){preview.src=canvas.toDataURL('image/jpeg',.65);preview.style.display=''}if(initial)initial.style.display='none'};img.src=reader.result};reader.readAsDataURL(file);
+      }));
+      $('photo-editor').querySelectorAll('input[data-photo-remove]').forEach(input=>input.addEventListener('change',()=>{const name=input.dataset.photoRemove,preview=$('photo-editor').querySelector('[data-photo-preview="'+CSS.escape(name)+'"]'),initial=$('photo-editor').querySelector('[data-photo-initials="'+CSS.escape(name)+'"]');if(input.checked){if(preview)preview.style.display='none';if(initial)initial.style.display=''}else if(playerPhotos[name]){if(preview)preview.style.display='';if(initial)initial.style.display='none'}}));
+      $('save-photos').disabled=false;
+    }catch(error){$('photos-status').innerHTML='<span class="error">'+esc(error.message)+'</span>'}
+    finally{$('reload-photos').disabled=false}
+  }
+  async function savePlayerPhotos(){
+    const next={...playerPhotos},inputs=[...$('photo-editor').querySelectorAll('input[data-photo-file]')];
+    $('save-photos').disabled=true;$('photos-status').textContent='Preparing and compressing selected images…';
+    try{
+      for(const input of inputs){const name=input.dataset.photoFile,remove=$('photo-editor').querySelector('input[data-photo-remove="'+CSS.escape(name)+'"]');if(remove&&remove.checked)delete next[name];const file=input.files&&input.files[0];if(file)next[name]=await compressPhoto(file)}
+      $('photos-status').textContent='Submitting photo changes for review…';
+      const result=await api('/admin/player-photos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({photos:next})});
+      $('photos-status').innerHTML=esc(result.message)+' <a href="'+esc(result.pullRequest.url)+'" target="_blank" rel="noopener noreferrer">Review PR #'+Number(result.pullRequest.number)+'</a>';
+    }catch(error){$('photos-status').innerHTML='<span class="error">'+esc(error.message)+'</span>'}
+    finally{$('save-photos').disabled=false}
+  }
+  $('save-photos').addEventListener('click',savePlayerPhotos);
+  $('reload-photos').addEventListener('click',loadPlayerPhotos);
+
   $('reload-aliases').addEventListener('click',loadAliases);
   $('refresh').addEventListener('click',load);
   $('pending').addEventListener('click',event=>{
@@ -198,6 +252,7 @@ a{color:var(--gold)}.small{font-size:13px;color:var(--muted)}#status{min-height:
     decide(Number(button.dataset.number),button.dataset.action,button);
   });
   loadAliases();
+  loadPlayerPhotos();
   loadTournaments();
   load();
 })();
