@@ -393,3 +393,10 @@ body:has(.tournament-site-header) #app{width:min(1480px,100%);margin:0 auto;padd
 .latest-game h3 a{font-size:inherit!important;font-weight:700;color:#f5e5c7!important}
 .latest-game{padding:20px!important}
 @media(max-width:700px){.league-hero{grid-template-columns:minmax(0,1fr);padding:17px 18px}.league-hero .hero-ornament{display:none}.latest-game h3{font-size:29px!important}}
+
+
+/* Give archive disclosures comfortable breathing room */
+.games-panel details{padding:7px 0 9px}
+.games-panel details summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:10px 14px;border:1px solid rgba(148,166,177,.13);border-radius:10px;background:rgba(255,255,255,.025);line-height:1.5}
+.games-panel details[open] summary{margin-bottom:10px;border-color:rgba(228,189,112,.25);background:rgba(228,189,112,.055)}
+.games-panel details summary span{min-width:0}
