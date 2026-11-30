@@ -256,6 +256,17 @@ test("admin route serves the bundled dashboard asset after authentication", asyn
 });
 
 
+test("player identity administration API requires administrator authentication", async () => {
+  for (const [path, method] of [["/admin/league", "GET"], ["/admin/aliases", "POST"]]) {
+    const response = await worker.fetch(new Request("https://api.example.test" + path, {
+      method,
+      headers: method === "POST" ? { "Content-Type": "application/json" } : {},
+      body: method === "POST" ? JSON.stringify({ aliases: {} }) : undefined
+    }), {});
+    assert.equal(response.status, 401);
+  }
+});
+
 test("tournament page inline JavaScript parses", () => {
   const html = readFileSync(new URL("../../poker-night.html", import.meta.url), "utf8");
   const match = html.match(/<script>([\s\S]*?)<\/script>/i);
