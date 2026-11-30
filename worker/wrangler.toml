@@ -2,6 +2,14 @@ name = "poker-tournament-api"
 main = "src/index.js"
 compatibility_date = "2026-11-30"
 
+[[durable_objects.bindings]]
+name = "SUBMISSION_QUEUE"
+class_name = "SubmissionQueue"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["SubmissionQueue"]
+
 [vars]
 GITHUB_OWNER = "JackSWeitzman"
 GITHUB_REPO = "poker"
