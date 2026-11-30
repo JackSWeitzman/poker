@@ -172,3 +172,19 @@ test("unconfigured cross-origin requests are rejected", async () => {
   }), { ALLOWED_ORIGIN: "https://jacksweitzman.github.io" });
   assert.equal(response.status, 403);
 });
+
+
+test("admin route serves the bundled dashboard asset", async () => {
+  let requestedPath = "";
+  const response = await worker.fetch(new Request("https://api.example.test/admin", {
+    method: "GET"
+  }), {
+    ASSETS: { fetch: async request => {
+      requestedPath = new URL(request.url).pathname;
+      return new Response("admin dashboard", { status: 200 });
+    }}
+  });
+  assert.equal(response.status, 200);
+  assert.equal(requestedPath, "/admin.html");
+  assert.equal(await response.text(), "admin dashboard");
+});
