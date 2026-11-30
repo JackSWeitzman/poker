@@ -205,3 +205,12 @@ test("administrator dashboard inline JavaScript parses", () => {
   assert.ok(match, "admin.html should contain its dashboard script");
   assert.doesNotThrow(() => new Script(match[1], { filename: "admin.html" }));
 });
+
+
+test("browser-facing pages do not contain backend credentials", () => {
+  const tournament = readFileSync(new URL("../../poker-night.html", import.meta.url), "utf8");
+  const admin = readFileSync(new URL("../public/admin.html", import.meta.url), "utf8");
+  for (const source of [tournament, admin]) {
+    assert.doesNotMatch(source, /GITHUB_TOKEN|ADMIN_API_KEY|TURNSTILE_SECRET_KEY/);
+  }
+});
