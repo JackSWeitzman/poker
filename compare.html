@@ -20,7 +20,7 @@ button{cursor:pointer;color:var(--gold);font-weight:700}
 @media(max-width:680px){.controls{grid-template-columns:1fr 1fr}.controls button{grid-column:1/-1}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style><link rel="stylesheet" href="theme.css?v=1"></head><body><main>
 <header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">♠</span><span><b>THE RIVER ROOM</b><small>PRIVATE POKER LEAGUE</small></span></a><nav class="site-nav" aria-label="Main navigation"><a href="index.html">League</a><a href="seasons.html">Seasons</a><a class="active" href="compare.html">Head to head</a><a class="nav-cta" href="poker-night.html">Tournament room <span>↗</span></a></nav></header>
-<section class="panel"><h1>Head-to-head</h1><p class="mut sm">Compare two players across tournaments where they both competed.</p><div class="controls">
+<section class="compare-masthead"><div class="section-kicker">THE RIVALRY INDEX</div><h1>Head to <em>head.</em></h1><p class="mut">Put two players across the felt. Compare shared tournaments, results, returns and direct knockouts.</p><div class="controls">
 <label>Player one<select id="player-a" aria-label="Select first player"><option value="">Loading players…</option></select></label><label>Player two<select id="player-b" aria-label="Select second player"><option value="">Loading players…</option></select></label><button id="compare">Compare</button>
 </div><p id="load-status" class="mut sm" role="status" aria-live="polite">Loading player list…</p></section><div id="app"><section class="panel mut">Loading league history…</section></div>
 </main><script>
