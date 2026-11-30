@@ -748,6 +748,7 @@ async function proposeAliasUpdate(request, env, origin, allowedOrigin) {
     (game.players || []).map(player => String(player.name || "").trim()).filter(Boolean)
   ));
   const cleanAliases = {};
+  const canonicalByLower = new Map([...knownPlayers].map(name => [name.toLocaleLowerCase(), name]));
   const claimed = new Map();
 
   for (const [canonicalRaw, values] of Object.entries(aliases)) {
@@ -771,7 +772,8 @@ async function proposeAliasUpdate(request, env, origin, allowedOrigin) {
       if (claimed.has(key) && claimed.get(key) !== canonical) {
         return json({ error: `The alias "${alias}" is assigned to more than one player.` }, 400, origin, allowedOrigin);
       }
-      if (knownPlayers.has(alias) && alias !== canonical) {
+      const existingCanonical = canonicalByLower.get(key);
+      if (existingCanonical && existingCanonical !== canonical) {
         return json({ error: `"${alias}" is already a canonical player name.` }, 400, origin, allowedOrigin);
       }
       claimed.set(key, canonical);
@@ -790,7 +792,7 @@ async function proposeAliasUpdate(request, env, origin, allowedOrigin) {
     method: "PUT",
     body: JSON.stringify({
       message: "Update league player aliases",
-      content: encodeBase64Utf8(`${JSON.stringify(league, null, 2)}\\n`),
+      content: encodeBase64Utf8(`${JSON.stringify(league, null, 2)}\n`),
       sha: leagueSha,
       branch
     })
@@ -809,7 +811,7 @@ async function proposeAliasUpdate(request, env, origin, allowedOrigin) {
         "No tournament results, event histories, or financial figures are changed.",
         "",
         "Please review the proposed player-to-alias mappings before merging."
-      ].join("\\n"),
+      ].join("\n"),
       maintainer_can_modify: false
     })
   });
