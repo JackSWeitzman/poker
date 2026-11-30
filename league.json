@@ -3,7 +3,35 @@
     "minGames": 3,
     "minShare": 0.5
   },
-  "aliases": {},
+  "aliases": {
+    "Cian": [
+      "C9"
+    ],
+    "Daithi": [
+      "David"
+    ],
+    "Darragh": [
+      "Dwalsh"
+    ],
+    "Jack": [
+      "Jeitz"
+    ],
+    "Nick": [
+      "Nine"
+    ],
+    "Nurley": [
+      "Nathan"
+    ],
+    "Oisin": [
+      "Big Mac"
+    ],
+    "Patrick": [
+      "Pa"
+    ],
+    "William": [
+      "Will"
+    ]
+  },
   "games": [
     {
       "date": "2026-10-18",
