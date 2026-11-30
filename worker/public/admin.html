@@ -25,6 +25,20 @@ a{color:var(--gold)}.small{font-size:13px;color:var(--muted)}#status{min-height:
   </header>
   <div id="notice" class="notice" role="status" aria-live="polite">Checking administrator access…</div>
   <div id="status" class="small" role="status" aria-live="polite"></div>
+  <section class="card" aria-labelledby="history-title">
+    <h2 id="history-title">Historical tournament corrections</h2>
+    <p>Select a completed tournament to inspect or correct its full saved record. Corrections are validated and submitted as a GitHub pull request. The live league is not changed until that PR is merged.</p>
+    <div class="toolbar" style="margin:12px 0">
+      <select id="tournament-select" aria-label="Select historical tournament" style="flex:1;min-width:220px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#04170f;color:var(--text)"><option value="">Loading tournaments…</option></select>
+      <button id="reload-tournaments" class="quiet" type="button">Reload</button>
+    </div>
+    <div id="tournament-summary" class="meta"></div>
+    <label for="tournament-json" class="small">Tournament record (JSON). All fields are retained, including event history, deals, payouts and player financials. Only edit fields you intend to correct.</label>
+    <textarea id="tournament-json" spellcheck="false" rows="20" style="display:block;width:100%;margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:8px;background:#04170f;color:var(--text);font:13px/1.5 ui-monospace,monospace" placeholder="Select a tournament to load its record" disabled></textarea>
+    <div class="actions"><button id="submit-correction" class="approve" type="button" disabled>Submit correction for review</button></div>
+    <div id="correction-status" class="small" role="status" aria-live="polite"></div>
+    <p class="small">The editor uses an original-record fingerprint to prevent overwriting a tournament that changed after it was loaded.</p>
+  </section>
   <section class="card" aria-labelledby="identity-title">
     <h2 id="identity-title">Player identity & aliases</h2>
     <p>Use this to combine historical spellings or nicknames under one canonical player profile. Existing tournament records remain unchanged.</p>
@@ -90,6 +104,63 @@ a{color:var(--gold)}.small{font-size:13px;color:var(--muted)}#status{min-height:
       if(card)card.querySelectorAll('button').forEach(item=>item.disabled=false);
     }
   }
+  let historicalTournaments=[];
+  let selectedTournament=null;
+  async function loadTournaments(){
+    $('reload-tournaments').disabled=true;
+    $('correction-status').textContent='Loading historical tournaments…';
+    try{
+      const data=await api('/admin/tournaments');
+      historicalTournaments=Array.isArray(data.tournaments)?data.tournaments:[];
+      $('tournament-select').innerHTML='<option value="">Choose a tournament…</option>'+historicalTournaments.map(item=>
+        '<option value="'+Number(item.index)+'">'+esc(date(item.date))+' · '+esc(item.preset)+' · '+esc(item.winner)+' ('+Number(item.players)+' players)</option>'
+      ).join('');
+      $('correction-status').textContent=historicalTournaments.length+' historical tournaments available.';
+      $('tournament-json').value='';
+      $('tournament-json').disabled=true;
+      $('submit-correction').disabled=true;
+      $('tournament-summary').innerHTML='';
+      selectedTournament=null;
+    }catch(error){
+      $('correction-status').innerHTML='<span class="error">'+esc(error.message)+'</span>';
+    }finally{$('reload-tournaments').disabled=false;}
+  }
+  function selectHistoricalTournament(){
+    const index=Number($('tournament-select').value);
+    const item=historicalTournaments.find(tournament=>tournament.index===index);
+    selectedTournament=item||null;
+    if(!item){
+      $('tournament-json').value='';$('tournament-json').disabled=true;$('submit-correction').disabled=true;$('tournament-summary').innerHTML='';return;
+    }
+    $('tournament-json').value=JSON.stringify(item.game,null,2);
+    $('tournament-json').disabled=false;
+    $('submit-correction').disabled=false;
+    $('tournament-summary').innerHTML='<span class="pill">'+esc(date(item.date))+'</span><span class="pill">'+Number(item.players)+' players</span><span class="pill">'+Number(item.entries||0)+' entries</span><span class="pill">Prize pool '+money(item.prizePool)+'</span><span class="pill">Winner: '+esc(item.winner)+'</span>';
+    $('correction-status').textContent='Loaded original tournament record. Make your changes and submit when ready.';
+  }
+  async function submitCorrection(){
+    if(!selectedTournament)return;
+    let tournament;
+    try{tournament=JSON.parse($('tournament-json').value);}
+    catch(error){$('correction-status').textContent='The tournament record is not valid JSON.';return;}
+    if(!confirm('Submit a correction for '+selectedTournament.date+' as a reviewable GitHub pull request?'))return;
+    $('submit-correction').disabled=true;
+    $('correction-status').textContent='Validating and submitting correction…';
+    try{
+      const result=await api('/admin/tournaments/'+selectedTournament.index,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({originalHash:selectedTournament.hash,tournament})
+      });
+      $('correction-status').innerHTML=esc(result.message)+' <a href="'+esc(result.pullRequest.url)+'" target="_blank" rel="noopener noreferrer">Review PR #'+Number(result.pullRequest.number)+'</a>';
+    }catch(error){
+      $('correction-status').innerHTML='<span class="error">'+esc(error.message)+'</span>';
+      $('submit-correction').disabled=false;
+    }
+  }
+  $('tournament-select').addEventListener('change',selectHistoricalTournament);
+  $('reload-tournaments').addEventListener('click',loadTournaments);
+  $('submit-correction').addEventListener('click',submitCorrection);
   async function loadAliases(){
     $('identity-status').textContent='Loading player identities…';
     $('save-aliases').disabled=true;
@@ -127,6 +198,7 @@ a{color:var(--gold)}.small{font-size:13px;color:var(--muted)}#status{min-height:
     decide(Number(button.dataset.number),button.dataset.action,button);
   });
   loadAliases();
+  loadTournaments();
   load();
 })();
 </script>
