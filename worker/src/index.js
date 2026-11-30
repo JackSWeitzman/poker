@@ -92,7 +92,7 @@ export default {
       if (path === "/admin/player-photos" && request.method === "GET") {
         const { photos } = await getPlayerPhotos(env);
         const { league } = await getLeague(env);
-        const players = [...new Set(league.games.flatMap(game => (game.players || []).map(player => String(player.name || "").trim()).filter(Boolean)))].sort((a, b) => a.localeCompare(b));
+        const players = canonicalPlayerNames(league).sort((a, b) => a.localeCompare(b));
         return json({ players, photos }, 200, origin, allowedOrigin);
       }
       if (path === "/admin/player-photos" && request.method === "POST") {
@@ -850,6 +850,21 @@ async function proposeTournamentCorrection(request, index, env, origin, allowedO
 }
 
 
+function canonicalPlayerNames(league) {
+  const aliases = new Map();
+  for (const [canonical, values] of Object.entries(league.aliases || {})) {
+    if (Array.isArray(values)) values.forEach(alias => aliases.set(String(alias).toLocaleLowerCase(), canonical));
+  }
+  const names = new Set(Object.keys(league.aliases || {}));
+  for (const game of league.games || []) {
+    for (const player of game.players || []) {
+      const raw = String(player.name || "").trim();
+      if (raw) names.add(aliases.get(raw.toLocaleLowerCase()) || raw);
+    }
+  }
+  return [...names].filter(Boolean);
+}
+
 async function getPlayerPhotos(env, ref) {
   const { base } = repository(env);
   const target = ref || base;
@@ -870,9 +885,7 @@ async function proposePlayerPhotos(request, env, origin, allowedOrigin) {
   const { base } = repository(env);
   const baseRef = await github(env, `/git/ref/heads/${encodeGitRef(base)}`);
   const { league } = await getLeague(env, baseRef.object.sha);
-  const knownPlayers = new Set(league.games.flatMap(game =>
-    (game.players || []).map(player => String(player.name || "").trim()).filter(Boolean)
-  ));
+  const knownPlayers = new Set(canonicalPlayerNames(league));
   const cleanPhotos = {};
   let totalSize = 0;
   for (const [rawName, image] of Object.entries(body.photos)) {
