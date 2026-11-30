@@ -86,7 +86,8 @@ function timeline(G){
     else if(e.type==='rebuysClosed')s='Rebuys closed';
     else if(e.type==='bounty')s=`${esc(list(e.by.map(id)))} drew ${m(e.v)}${e.split>1?' (split '+e.split+' ways)':''}`;
     else continue;
-    L.push(`<li><span class="t">${clock(e.at-t0)} · ${e.lvl?'L'+e.lvl+' '+esc(e.blinds):'Break'}</span>${s}</li>`)
+    const actualTime=Number.isFinite(Number(e.at))?new Date(Number(e.at)).toLocaleTimeString('en-IE',{hour:'2-digit',minute:'2-digit'}):'Time unavailable';
+    L.push(`<li><span class="t">${actualTime} actual · ${clock(e.at-t0)} elapsed · ${e.lvl?'L'+e.lvl+' '+esc(e.blinds):'Break'}</span>${s}</li>`)
   }
   return`<details><summary class="sm mut">Timeline</summary><ul class="tl">${L.join('')}</ul></details>`
 }
