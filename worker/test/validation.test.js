@@ -267,6 +267,18 @@ test("player identity administration API requires administrator authentication",
   }
 });
 
+test("historical tournament administration endpoints require administrator authentication", async () => {
+  const list = await worker.fetch(new Request("https://api.example.test/admin/tournaments"), {});
+  assert.equal(list.status, 401);
+
+  const update = await worker.fetch(new Request("https://api.example.test/admin/tournaments/0", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ originalHash: "a".repeat(64), tournament: validTournament() })
+  }), {});
+  assert.equal(update.status, 401);
+});
+
 test("tournament page inline JavaScript parses", () => {
   const html = readFileSync(new URL("../../poker-night.html", import.meta.url), "utf8");
   const match = html.match(/<script>([\s\S]*?)<\/script>/i);
