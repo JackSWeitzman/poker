@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { Script } from "node:vm";
 import worker, { validateTournament, stableStringify, SubmissionQueue } from "../src/index.js";
 
 function validTournament() {
@@ -187,4 +189,19 @@ test("admin route serves the bundled dashboard asset", async () => {
   assert.equal(response.status, 200);
   assert.equal(requestedPath, "/admin.html");
   assert.equal(await response.text(), "admin dashboard");
+});
+
+
+test("tournament page inline JavaScript parses", () => {
+  const html = readFileSync(new URL("../../poker-night.html", import.meta.url), "utf8");
+  const match = html.match(/<script>([\\s\\S]*?)<\\/script>/i);
+  assert.ok(match, "poker-night.html should contain its application script");
+  assert.doesNotThrow(() => new Script(match[1], { filename: "poker-night.html" }));
+});
+
+test("administrator dashboard inline JavaScript parses", () => {
+  const html = readFileSync(new URL("../public/admin.html", import.meta.url), "utf8");
+  const match = html.match(/<script>([\\s\\S]*?)<\\/script>/i);
+  assert.ok(match, "admin.html should contain its dashboard script");
+  assert.doesNotThrow(() => new Script(match[1], { filename: "admin.html" }));
 });
