@@ -70,7 +70,7 @@ function leaderboardRows(all,mode,need){
   podiums:{label:'Most podiums',desc:'Career top-three finishes, with podium rate as the tiebreaker. Requires at least '+need+' tournaments.',show:p=>p.podiums+' podiums · '+p.podiumRate.toFixed(1)+'%',sort:(a,b)=>b.podiums-a.podiums||b.podiumRate-a.podiumRate},
   participation:{label:'Most active',desc:'Total tournaments played, followed by total money entered.',show:p=>p.games+' games · '+m(p.paid)+' buy-ins',sort:(a,b)=>b.games-a.games||b.paid-a.paid},
   recent:{label:'Recent form (last 5)',desc:'Average league points per game across each player’s last five tournaments. Requires at least '+need+' tournaments overall.',show:p=>p.recentPpg.toFixed(2)+' pts/game · '+sg(p.recentNet)+' net',sort:(a,b)=>b.recentPpg-a.recentPpg},
-  eliminations:{label:'Most eliminations',desc:'Credited knockouts from recorded bust events. Shared eliminations are split evenly.',show:p=>p.eventElims.toFixed(2).replace(/\\.00$/,'')+' knockouts',sort:(a,b)=>b.eventElims-a.eventElims},
+  eliminations:{label:'Most eliminations',desc:'Credited knockouts from recorded bust events. Shared eliminations are split evenly.',show:p=>p.eventElims.toFixed(2).replace(/\.00$/,'')+' knockouts',sort:(a,b)=>b.eventElims-a.eventElims},
   hardEliminations:{label:'Most hard eliminations',desc:'Credited knockouts after rebuys closed. Shared eliminations are split evenly.',show:p=>p.eventHardElims.toFixed(2).replace(/\\.00$/,'')+' hard knockouts',sort:(a,b)=>b.eventHardElims-a.eventHardElims}
  };
  const d=defs[mode]||defs.points;
