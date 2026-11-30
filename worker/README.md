@@ -29,6 +29,9 @@ Required repository permissions:
 - Contents: Read and write
 - Pull requests: Read and write
 
+The GitHub token and admin API key must never be placed in public website
+JavaScript.
+
 Repository owner, repository name, base branch and allowed website origin
 are configured in wrangler.toml.
 
@@ -59,29 +62,38 @@ npm run deploy
 
 Set both secrets in the Cloudflare Worker dashboard or with Wrangler.
 
-Never put GITHUB_TOKEN or ADMIN_API_KEY in public website JavaScript.
-
 ## Submission behaviour
 
 The API validates a tournament export, calculates a canonical SHA-256
 fingerprint, checks for exact duplicates in the official league and checks
-for an existing open tournament submission pull request.
+for existing open tournament submission pull requests.
 
-It creates a temporary branch from main, appends the original tournament
-object to league.json, and opens a pull request against main.
+A Cloudflare Durable Object serialises submissions globally. Only one
+submission can be created or awaiting approval at a time. The lock remains
+held until the corresponding PR is approved or rejected. Interrupted
+pre-PR claims expire after two minutes; attached PR claims do not expire.
+
+The API creates a temporary branch from a fixed base commit, appends the
+original tournament object to league.json, and opens a pull request against
+the configured base branch.
 
 Existing league fields and games are retained. The tournament export is
 appended without recalculating scores or changing event history.
 
-Only one pending tournament pull request is allowed at a time to reduce
-conflicts caused by multiple submissions editing league.json concurrently.
+Before displaying or acting on a pending PR, the API verifies that the PR
+targets the configured base branch, comes from the expected repository,
+uses the expected branch prefix, changes only league.json, and that the
+last game in that file matches the PR's SHA-256 marker.
 
-Approving a submission merges the pull request. Rejecting a submission
-closes it and attempts to delete its temporary branch.
+Approving a submission merges the verified pull request. Rejecting a
+submission closes it and attempts to delete its temporary branch. Both
+actions release the Durable Object queue lock.
 
-## Important deployment note
+## Automated tests
 
-The initial implementation uses a one-open-pull-request policy but does
-not yet provide an atomic distributed lock for simultaneous submit requests.
-Before public production use, add a Cloudflare Durable Object or equivalent
-serialization mechanism and test the complete GitHub API workflow.
+The test suite covers tournament validation, impossible dates, duplicate
+finishing positions, stable JSON fingerprints, event-history preservation,
+and the Durable Object queue lifecycle.
+
+The GitHub API integration still requires a deployed staging test with
+Cloudflare and a repository token before production use.
