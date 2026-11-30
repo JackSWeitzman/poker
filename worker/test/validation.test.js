@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateTournament, stableStringify, SubmissionQueue } from "../src/index.js";
+import { readFileSync } from "node:fs";
+import { Script } from "node:vm";
+import worker, { validateTournament, stableStringify, SubmissionQueue } from "../src/index.js";
 
 function validTournament() {
   return {
@@ -147,4 +149,84 @@ test("Durable Object only allows the matching claim to attach a PR", async () =>
   await request("claim", { claimId: "owner", hash: "abc" });
   const response = await request("attach", { claimId: "intruder", pullRequest: 9 });
   assert.equal(response.status, 409);
+});
+
+
+test("same-origin admin requests are allowed alongside the public site origin", async () => {
+  const response = await worker.fetch(new Request("https://api.example.test/health", {
+    headers: { Origin: "https://api.example.test" }
+  }), { ALLOWED_ORIGIN: "https://jacksweitzman.github.io" });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), "https://api.example.test");
+});
+
+test("configured public tournament site origin is allowed", async () => {
+  const response = await worker.fetch(new Request("https://api.example.test/health", {
+    headers: { Origin: "https://jacksweitzman.github.io" }
+  }), { ALLOWED_ORIGIN: "https://jacksweitzman.github.io" });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), "https://jacksweitzman.github.io");
+});
+
+test("unconfigured cross-origin requests are rejected", async () => {
+  const response = await worker.fetch(new Request("https://api.example.test/health", {
+    headers: { Origin: "https://attacker.example" }
+  }), { ALLOWED_ORIGIN: "https://jacksweitzman.github.io" });
+  assert.equal(response.status, 403);
+});
+
+
+test("admin dashboard is not served without administrator authentication", async () => {
+  let assetRequested = false;
+  const response = await worker.fetch(new Request("https://api.example.test/admin", {
+    method: "GET"
+  }), {
+    ASSETS: { fetch: async () => {
+      assetRequested = true;
+      return new Response("admin dashboard");
+    }}
+  });
+  assert.equal(response.status, 401);
+  assert.equal(assetRequested, false);
+});
+
+test("admin route serves the bundled dashboard asset after authentication", async () => {
+  let requestedPath = "";
+  const response = await worker.fetch(new Request("https://api.example.test/admin", {
+    method: "GET",
+    headers: { Authorization: "Bearer test-admin-key" }
+  }), {
+    ADMIN_API_KEY: "test-admin-key",
+    ASSETS: { fetch: async request => {
+      requestedPath = new URL(request.url).pathname;
+      return new Response("admin dashboard", { status: 200 });
+    }}
+  });
+  assert.equal(response.status, 200);
+  assert.equal(requestedPath, "/admin.html");
+  assert.equal(await response.text(), "admin dashboard");
+});
+
+
+test("tournament page inline JavaScript parses", () => {
+  const html = readFileSync(new URL("../../poker-night.html", import.meta.url), "utf8");
+  const match = html.match(/<script>([\s\S]*?)<\/script>/i);
+  assert.ok(match, "poker-night.html should contain its application script");
+  assert.doesNotThrow(() => new Script(match[1], { filename: "poker-night.html" }));
+});
+
+test("administrator dashboard inline JavaScript parses", () => {
+  const html = readFileSync(new URL("../public/admin.html", import.meta.url), "utf8");
+  const match = html.match(/<script>([\s\S]*?)<\/script>/i);
+  assert.ok(match, "admin.html should contain its dashboard script");
+  assert.doesNotThrow(() => new Script(match[1], { filename: "admin.html" }));
+});
+
+
+test("browser-facing pages do not contain backend credentials", () => {
+  const tournament = readFileSync(new URL("../../poker-night.html", import.meta.url), "utf8");
+  const admin = readFileSync(new URL("../public/admin.html", import.meta.url), "utf8");
+  for (const source of [tournament, admin]) {
+    assert.doesNotMatch(source, /GITHUB_TOKEN|ADMIN_API_KEY|TURNSTILE_SECRET_KEY/);
+  }
 });

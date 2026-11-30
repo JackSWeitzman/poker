@@ -124,6 +124,60 @@ table{width:100%;border-collapse:collapse}td,th{padding:6px;text-align:left;bord
 <div id="m"><div class="mb"></div></div><div id="rv"></div>
 <script>
 const $=s=>document.querySelector(s),KEY='pokernight_v1',SLAVE=location.hash==='#tv';
+/*
+ * Configure these two public values after deploying the Worker and creating
+ * a Turnstile widget. Never put a secret or GitHub token in this file.
+ */
+const SUBMISSION_API_URL='',TURNSTILE_SITE_KEY='';
+let turnstileWidgetId=null,turnstileToken='',turnstileScriptLoading=false,submissionBusy=false;
+function turnstileReady(){
+  const target=$('#turnstile-widget');
+  if(!target||!window.turnstile||!TURNSTILE_SITE_KEY)return;
+  if(turnstileWidgetId!==null){try{window.turnstile.remove(turnstileWidgetId)}catch(e){}turnstileWidgetId=null}
+  turnstileToken='';
+  turnstileWidgetId=window.turnstile.render(target,{
+    sitekey:TURNSTILE_SITE_KEY,
+    callback:function(token){turnstileToken=token;const b=$('#submit-tournament');if(b)b.disabled=false;},
+    'expired-callback':function(){turnstileToken='';const b=$('#submit-tournament');if(b)b.disabled=true;},
+    'error-callback':function(){turnstileToken='';const b=$('#submit-tournament');if(b)b.disabled=true;const s=$('#submit-status');if(s)s.textContent='Security check unavailable. Please reload the export window.';}
+  });
+}
+function initTurnstile(){
+  const status=$('#submit-status'),button=$('#submit-tournament');
+  if(!SUBMISSION_API_URL||!TURNSTILE_SITE_KEY){if(button)button.disabled=true;if(status)status.textContent='Submission is not configured yet. You can still copy the JSON export below.';return;}
+  if(window.turnstile){turnstileReady();return;}
+  window.pokerTurnstileOnload=turnstileReady;
+  if(!turnstileScriptLoading&&!document.getElementById('cloudflare-turnstile')){
+    turnstileScriptLoading=true;
+    const script=document.createElement('script');script.id='cloudflare-turnstile';script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?onload=pokerTurnstileOnload&render=explicit';script.async=true;script.defer=true;
+    script.onerror=function(){turnstileScriptLoading=false;script.remove();if(status)status.textContent='Could not load the security check. You can still copy the JSON export.';};
+    document.head.appendChild(script);
+  }
+}
+async function submitTournamentExport(){
+  const button=$('#submit-tournament'),status=$('#submit-status');
+  if(submissionBusy||!button||!status)return;
+  if(!SUBMISSION_API_URL||!TURNSTILE_SITE_KEY||!turnstileToken){status.textContent='Complete the security check before submitting.';return;}
+  submissionBusy=true;button.disabled=true;button.textContent='Submitting…';status.textContent='Sending tournament for approval…';
+  try{
+    const response=await fetch(SUBMISSION_API_URL.replace(/\/$/, '')+'/submit',{
+      method:'POST',headers:{'Content-Type':'application/json','X-Turnstile-Token':turnstileToken},
+      body:$('#ex').value
+    });
+    let result={};try{result=await response.json()}catch(e){}
+    if(!response.ok)throw new Error(result.error||('Submission failed ('+response.status+').'));
+    status.textContent=result.message||'Tournament submitted for approval.';
+    if(result.pullRequest&&result.pullRequest.url){
+      const link=document.createElement('a');link.href=result.pullRequest.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=' View pull request #'+result.pullRequest.number;link.style.color='var(--gold)';status.appendChild(link);
+    }
+    button.textContent='Submitted';turnstileToken='';
+  }catch(error){
+    status.textContent=error.message||'Submission failed. Please try again.';
+    turnstileToken='';if(window.turnstile&&turnstileWidgetId!==null){try{window.turnstile.reset(turnstileWidgetId)}catch(e){}}
+    button.disabled=true;button.textContent='Submit for approval';
+  }finally{submissionBusy=false;}
+}
+
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const E=n=>'€'+(Number.isInteger(n)?n:n.toFixed(2)),N=n=>n.toLocaleString('en-IE');
 const STRUCT=`100/200
@@ -206,7 +260,11 @@ function bdAdd(){const n=alive().length-1,k=bd.reduce((a,r)=>a+r.c,0),t=bd.reduc
 function bdFill(even){bd=tiersOf(gen(even));bdShow()}
 function bdGo(){const n=alive().length-1,l=[];bd.forEach(r=>{for(let i=0;i<r.c;i++)l.push(Math.round(r.v*100)/100)});if(l.length!==n||l.reduce((a,v)=>a+cents(v),0)!==cents(bpot()))return;l.sort((a,b)=>b-a);act(()=>{S.locked=true;S.envs=[...l];S.all=[...l];log('Rebuys closed: '+l.length+' bounties set');ev('rebuysClosed',{bounties:l.length})});closeM()}
 function settleUI(){const po=payouts(),rows=S.players.map(p=>{const pl=place(p),pay=pl&&pl<=3?po[pl-1]:0,paid=S.cfg.buy+p.re*S.cfg.re;return{p,paid,pay,net:pay+p.bw-paid}}).sort((a,b)=>b.net-a.net);modal(`<h2>Settle up</h2><table><tr><th>Player</th><th>Paid in</th><th>Prize</th><th>Bounties</th><th>Net</th></tr>${rows.map(r=>`<tr><td>${esc(r.p.name)}</td><td>${E(r.paid)}</td><td>${E(r.pay)}</td><td>${E(r.p.bw)}</td><td class="${r.net>=0?'pos':'neg'}">${r.net>=0?'+':'−'}${E(Math.abs(r.net))}</td></tr>`).join('')}</table><p class="mut sm">Provisional until the tournament is over.</p><div class="row">${S.locked&&alive().length===1?'<button class="g" onclick="exportUI()">Export for league</button>':''}<button onclick="closeM()">Close</button></div>`)}
-function exportUI(){let pr='Custom';try{const m=PR.find(x=>JSON.stringify(normCfg(x.cfg))===JSON.stringify(normCfg(S.cfg)));if(m)pr=m.name}catch(e){}const po=payouts(),d=new Date(S.tEnd||Date.now()),ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),r2=v=>Math.round(v*100)/100,night={date:ds,preset:pr,players:S.players.map(p=>{const pl=place(p),prize=pl&&pl<=3?po[pl-1]:0,paid=S.cfg.buy+p.re*S.cfg.re;return{name:p.name,place:pl,rebuys:p.re,paid:r2(paid),prize:r2(prize),bounties:r2(p.bw),net:r2(prize+p.bw-paid),elims:p.el,preElims:p.el-(p.elh||0),postElims:p.elh||0,hardElims:p.el2||0}}).sort((a,b)=>a.place-b.place),awards:[],startedAt:S.t0?new Date(S.t0).toISOString():null,endedAt:S.tEnd?new Date(S.tEnd).toISOString():null,durationMin:S.t0&&S.tEnd?Math.round((S.tEnd-S.t0)/60000):null,entries:S.players.length+reb(),prizePool:r2(pool()),bountyPool:r2(bpot()),bountyEnvelopes:S.all,settings:(({struct,...c})=>c)(S.cfg),structure:S.cfg.struct.split('\n'),events:S.ev},t=JSON.stringify(night,null,2);modal(`<h2>Export for league</h2><p class="mut sm">Copy this, then paste it into the "games" list in league.json on GitHub (add a comma between nights). Awards: add entries like {"player":"Dan","label":"Bad beat","points":2}.</p><textarea id="ex" rows="14" readonly>${esc(t)}</textarea><div class="row"><button class="g" onclick="$('#ex').select();navigator.clipboard&&navigator.clipboard.writeText($('#ex').value);this.textContent='Copied'">Copy</button><button onclick="closeM()">Close</button></div>`)}
+function exportUI(){let pr='Custom';try{const m=PR.find(x=>JSON.stringify(normCfg(x.cfg))===JSON.stringify(normCfg(S.cfg)));if(m)pr=m.name}catch(e){}const po=payouts(),d=new Date(S.tEnd||Date.now()),ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),r2=v=>Math.round(v*100)/100,night={date:ds,preset:pr,players:S.players.map(p=>{const pl=place(p),prize=pl&&pl<=3?po[pl-1]:0,paid=S.cfg.buy+p.re*S.cfg.re;return{name:p.name,place:pl,rebuys:p.re,paid:r2(paid),prize:r2(prize),bounties:r2(p.bw),net:r2(prize+p.bw-paid),elims:p.el,preElims:p.el-(p.elh||0),postElims:p.elh||0,hardElims:p.el2||0}}).sort((a,b)=>a.place-b.place),awards:[],startedAt:S.t0?new Date(S.t0).toISOString():null,endedAt:S.tEnd?new Date(S.tEnd).toISOString():null,durationMin:S.t0&&S.tEnd?Math.round((S.tEnd-S.t0)/60000):null,entries:S.players.length+reb(),prizePool:r2(pool()),bountyPool:r2(bpot()),bountyEnvelopes:S.all,settings:(({struct,...c})=>c)(S.cfg),structure:S.cfg.struct.split('\n'),events:S.ev},t=JSON.stringify(night,null,2);modal(`<h2>Export for league</h2>
+<p class="mut sm">Submit this completed tournament to the league for administrator approval, or copy the original JSON export for manual use. The exported tournament data, scoring and event history are unchanged.</p>
+<div class="pre"><h3 class="hh">Submit for approval</h3><p class="mut sm">Complete the security check, then submit. The tournament will not appear on the public league table until it is approved.</p><div id="turnstile-widget"></div><div class="row"><button class="g" id="submit-tournament" onclick="submitTournamentExport()" disabled>Submit for approval</button><span id="submit-status" class="mut sm" role="status" aria-live="polite"></span></div></div>
+<label>Original tournament JSON<textarea id="ex" rows="14" readonly>${esc(t)}</textarea></label>
+<div class="row"><button onclick="$('#ex').select();navigator.clipboard&&navigator.clipboard.writeText($('#ex').value);this.textContent='Copied'">Copy JSON</button><button onclick="closeM()">Close</button></div>`);initTurnstile();}
 /* presets */
 const NUMK=['buy','re','bBuy','bRe','third','split','min','stack'],PKEY='pokernight_presets_v1';
 const normCfg=c=>{const d=fresh().cfg,o={};c=c||{};for(const k of NUMK.concat('maxRe')){const v=Number(c[k]);o[k]=c[k]!==undefined&&c[k]!==''&&isFinite(v)?v:d[k]}o.reUnl=c.reUnl===undefined?d.reUnl:!!c.reUnl;o.struct=typeof c.struct==='string'?c.struct:d.struct;return o};

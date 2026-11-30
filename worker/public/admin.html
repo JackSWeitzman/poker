@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Poker League · Tournament approvals</title>
+<style>
+:root{color-scheme:dark;--bg:#061e17;--panel:#0b3326;--line:#1f6a4e;--gold:#e3b94f;--text:#f1f5ef;--muted:#9bbba9;--red:#9f3932;--green:#236c4b}
+*{box-sizing:border-box}body{margin:0;padding:24px;background:radial-gradient(ellipse at 50% -10%,#14604a,var(--bg) 65%);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1100px;margin:0 auto}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+h1,h2,h3{font-family:Georgia,serif;color:var(--gold)}h1{margin:0;font-size:clamp(26px,4vw,38px)}h2{margin:0 0 12px;font-size:24px}h3{margin:0 0 8px;font-size:18px}
+p{margin:6px 0;color:var(--muted)}button,a{font:inherit}button{border:1px solid var(--line);border-radius:8px;padding:9px 14px;background:#14543d;color:var(--text);cursor:pointer}button:hover{background:#1c7253}button:disabled{opacity:.5;cursor:wait}.approve{background:#276b49;border-color:#5aa879}.reject{background:#722c27;border-color:#b24b42}.quiet{background:transparent}
+.notice,.empty,.card{background:rgba(7,38,28,.9);border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0}.notice{color:var(--muted)}.error{color:#ffaaa3}.empty{text-align:center;padding:38px}.cardhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}.meta{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}.pill{border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--muted);font-size:13px}.winner{color:var(--gold)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+table{width:100%;border-collapse:collapse;margin-top:10px}th,td{text-align:left;padding:8px;border-bottom:1px solid #1c503d}th{color:var(--muted);font-weight:600}td.num{text-align:right;font-variant-numeric:tabular-nums}details{margin-top:14px}summary{cursor:pointer;color:var(--gold)}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;background:#04170f;padding:12px;border-radius:8px;color:#c6d9cd}
+a{color:var(--gold)}.small{font-size:13px;color:var(--muted)}#status{min-height:24px}.toolbar{display:flex;gap:8px;align-items:center}
+@media(max-width:650px){body{padding:14px}.tablewrap{overflow-x:auto}table{min-width:650px}}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div><h1>Tournament approvals</h1><p>Review completed tournaments before they enter the official league.</p></div>
+    <div class="toolbar"><a href="https://jacksweitzman.github.io/poker/">Open public league</a><button id="refresh" type="button">Refresh</button></div>
+  </header>
+  <div id="notice" class="notice" role="status" aria-live="polite">Checking administrator access…</div>
+  <div id="status" class="small" role="status" aria-live="polite"></div>
+  <section id="pending" aria-live="polite"></section>
+</main>
+<script>
+(function(){
+  'use strict';
+  const API_BASE=location.origin;
+  const $=id=>document.getElementById(id);
+  const esc=value=>String(value===null||value===undefined?'':value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const money=value=>'€'+(Number.isFinite(Number(value))?Number(value).toFixed(2):'0.00');
+  const date=value=>{try{return new Date(value+'T12:00:00').toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'})}catch(e){return value}};
+  async function api(path,options){
+    const response=await fetch(API_BASE+path,Object.assign({credentials:'same-origin',cache:'no-store'},options||{}));
+    let data={};try{data=await response.json()}catch(e){}
+    if(!response.ok)throw new Error(data.error||('Request failed ('+response.status+').'));
+    return data;
+  }
+  function gameCard(item){
+    const game=item.tournament||{},players=Array.isArray(game.players)?game.players:[];
+    const winner=players.find(player=>Number(player.place)===1);
+    const rows=players.slice().sort((a,b)=>Number(a.place)-Number(b.place)).map(player=>'<tr><td>'+esc(player.place)+'</td><td>'+esc(player.name)+'</td><td class="num">'+esc(player.rebuys)+'</td><td class="num">'+money(player.paid)+'</td><td class="num">'+money(player.prize)+'</td><td class="num">'+money(player.bounties)+'</td><td class="num">'+money(player.net)+'</td></tr>').join('');
+    return '<article class="card" data-pr="'+Number(item.number)+'">'+
+      '<div class="cardhead"><div><h2>'+esc(date(game.date))+'</h2><p>'+esc(game.preset||'Custom tournament')+'</p></div><a href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">Open GitHub PR #'+Number(item.number)+'</a></div>'+
+      '<div class="meta"><span class="pill">'+players.length+' players</span><span class="pill">'+esc(game.entries||players.length)+' entries</span><span class="pill">Prize pool '+money(game.prizePool)+'</span><span class="pill">Bounty pool '+money(game.bountyPool)+'</span><span class="pill">'+(Array.isArray(game.events)?game.events.length:0)+' recorded events</span></div>'+
+      (winner?'<p class="winner">Winner: <strong>'+esc(winner.name)+'</strong></p>':'')+
+      '<div class="tablewrap"><table><thead><tr><th>Place</th><th>Player</th><th class="num">Rebuys</th><th class="num">Paid</th><th class="num">Prize</th><th class="num">Bounties</th><th class="num">Net</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+      '<details><summary>Inspect full tournament export, including event history</summary><pre>'+esc(JSON.stringify(game,null,2))+'</pre></details>'+
+      '<div class="actions"><button class="approve" type="button" data-action="approve" data-number="'+Number(item.number)+'">Approve and publish</button><button class="reject" type="button" data-action="reject" data-number="'+Number(item.number)+'">Reject submission</button></div>'+
+      '<p class="small">Submitted by '+esc(item.author||'unknown')+' · '+esc(item.createdAt||'')+'</p></article>';
+  }
+  async function load(){
+    $('refresh').disabled=true;$('notice').textContent='Loading pending submissions…';$('status').textContent='';
+    try{
+      const data=await api('/pending');
+      const items=Array.isArray(data.pending)?data.pending:[];
+      $('notice').textContent=items.length+' tournament submission'+(items.length===1?'':'s')+' awaiting review.';
+      $('pending').innerHTML=items.length?items.map(gameCard).join(''):'<div class="empty"><h2>No pending tournaments</h2><p>New tournament submissions will appear here after they pass the security check.</p></div>';
+    }catch(error){
+      $('notice').innerHTML='<span class="error">'+esc(error.message)+'</span>';
+      $('pending').innerHTML='<div class="empty"><h2>Could not load approvals</h2><p>Confirm that you are signed in through Cloudflare Access and that the Worker Access settings are configured correctly.</p></div>';
+    }finally{$('refresh').disabled=false;}
+  }
+  async function decide(number,action,button){
+    const verb=action==='approve'?'approve and publish':'reject';
+    if(!confirm('Are you sure you want to '+verb+' tournament submission #'+number+'?'))return;
+    const card=button.closest('[data-pr]');if(card)card.querySelectorAll('button').forEach(item=>item.disabled=true);
+    $('status').textContent=action==='approve'?'Approving tournament…':'Rejecting tournament…';
+    try{
+      const result=await api('/'+action+'/'+number,{method:'POST'});
+      $('status').textContent=result.message||'Action completed.';
+      await load();
+    }catch(error){
+      $('status').textContent=error.message;
+      if(card)card.querySelectorAll('button').forEach(item=>item.disabled=false);
+    }
+  }
+  $('refresh').addEventListener('click',load);
+  $('pending').addEventListener('click',event=>{
+    const button=event.target.closest('button[data-action]');if(!button)return;
+    decide(Number(button.dataset.number),button.dataset.action,button);
+  });
+  load();
+})();
+</script>
+</body>
+</html>
