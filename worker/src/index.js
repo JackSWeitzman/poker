@@ -3,6 +3,8 @@ const MAX_BODY_BYTES = 1_000_000;
 const PR_MARKER = "<!-- poker-tournament-submission:";
 const QUEUE_NAME = "league-submission-queue";
 const CREATING_STALE_MS = 2 * 60 * 1000;
+let accessKeysCache = null;
+let accessKeysExpiry = 0;
 
 export default {
   async fetch(request, env) {
@@ -153,7 +155,7 @@ export class SubmissionQueue {
 function corsHeaders(origin, allowedOrigin) {
   const headers = {
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Turnstile-Token",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin"
   };
@@ -181,13 +183,115 @@ function fail(message, status = 400) {
   throw error;
 }
 
-function authenticate(request, env) {
+async function authenticateAdmin(request, env) {
+  const accessAssertion = request.headers.get("Cf-Access-Jwt-Assertion");
+  if (accessAssertion) {
+    return await verifyAccessJwt(accessAssertion, env)
+      ? null
+      : "Cloudflare Access authentication failed.";
+  }
+
+  // API-key fallback is intended for server-to-server administration and
+  // local testing only. Never embed ADMIN_API_KEY in browser JavaScript.
   const expected = env.ADMIN_API_KEY;
-  if (!expected) return "The API has not been configured.";
   const header = request.headers.get("Authorization") || "";
   const supplied = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
-  if (!supplied || !constantTimeEqual(supplied, expected)) return "Invalid or missing API key.";
-  return null;
+  if (expected && supplied && constantTimeEqual(supplied, expected)) return null;
+  return "Admin authentication required.";
+}
+
+async function verifyAccessJwt(token, env) {
+  const teamDomain = (env.CF_ACCESS_TEAM_DOMAIN || "").replace(/\\/$/, "");
+  const audience = env.CF_ACCESS_AUD;
+  if (!teamDomain || !audience) return false;
+
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3) return false;
+    const decodePart = part => {
+      const base64 = part.replace(/-/g, "+").replace(/_/g, "/");
+      const padded = base64 + "=".repeat((4 - base64.length % 4) % 4);
+      return JSON.parse(atob(padded));
+    };
+    const header = decodePart(parts[0]);
+    const claims = decodePart(parts[1]);
+    if (header.alg !== "RS256" || !header.kid) return false;
+
+    const now = Math.floor(Date.now() / 1000);
+    if (!Number.isFinite(claims.exp) || claims.exp <= now) return false;
+    if (claims.nbf !== undefined && claims.nbf > now) return false;
+    if (claims.iss !== teamDomain) return false;
+    const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
+    if (!audiences.includes(audience)) return false;
+
+    const allowedEmails = (env.ADMIN_EMAILS || "")
+      .split(",").map(value => value.trim().toLowerCase()).filter(Boolean);
+    if (allowedEmails.length && !allowedEmails.includes(String(claims.email || "").toLowerCase())) {
+      return false;
+    }
+
+    if (!accessKeysCache || accessKeysExpiry <= Date.now()) {
+      const response = await fetch(`${teamDomain}/cdn-cgi/access/certs`);
+      if (!response.ok) return false;
+      const data = await response.json();
+      accessKeysCache = data.keys || [];
+      accessKeysExpiry = Date.now() + 5 * 60 * 1000;
+    }
+
+    const jwk = accessKeysCache.find(key => key.kid === header.kid);
+    if (!jwk) {
+      accessKeysCache = null;
+      accessKeysExpiry = 0;
+      return false;
+    }
+
+    const key = await crypto.subtle.importKey(
+      "jwk",
+      jwk,
+      { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+      false,
+      ["verify"]
+    );
+    const signatureBase64 = parts[2].replace(/-/g, "+").replace(/_/g, "/");
+    const paddedSignature = signatureBase64 + "=".repeat((4 - signatureBase64.length % 4) % 4);
+    const signature = Uint8Array.from(atob(paddedSignature), char => char.charCodeAt(0));
+    const signedContent = new TextEncoder().encode(`${parts[0]}.${parts[1]}`);
+    return await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, signature, signedContent);
+  } catch (error) {
+    console.error("Cloudflare Access JWT validation failed:", error);
+    return false;
+  }
+}
+
+async function verifyTurnstile(request, env) {
+  if (!env.TURNSTILE_SECRET_KEY) return "Tournament submission protection is not configured.";
+  const token = request.headers.get("X-Turnstile-Token");
+  if (!token || token.length > 2048) return "Complete the security check before submitting.";
+
+  const form = new URLSearchParams({
+    secret: env.TURNSTILE_SECRET_KEY,
+    response: token
+  });
+  const remoteIp = request.headers.get("CF-Connecting-IP");
+  if (remoteIp) form.set("remoteip", remoteIp);
+
+  try {
+    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: form
+    });
+    if (!response.ok) return "The security check could not be verified.";
+    const result = await response.json();
+    if (!result.success) return "The security check failed. Please try again.";
+    if (env.TURNSTILE_HOSTNAME && result.hostname !== env.TURNSTILE_HOSTNAME) {
+      return "The security check came from an unexpected website.";
+    }
+    return null;
+  } catch (error) {
+    console.error("Turnstile verification error:", error);
+    return "The security check is temporarily unavailable.";
+  }
 }
 
 function constantTimeEqual(a, b) {
