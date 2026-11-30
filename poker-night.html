@@ -321,14 +321,14 @@ function setupStep(k){
   setupPreview();
 }
 function setupPreview(){
-  const c=readForm(),levels=c.struct.split('\\n').map(x=>x.trim()).filter(Boolean),blinds=levels.filter(x=>/^\\d+\\s*\\/\\s*\\d+/.test(x)),breaks=levels.filter(x=>/^break/i.test(x));
+  const c=readForm(),levels=c.struct.split('\n').map(x=>x.trim()).filter(Boolean),blinds=levels.filter(x=>/^\d+\s*\/\s*\d+/.test(x)),breaks=levels.filter(x=>/^break/i.test(x));
   const buy=Number(c.buy)||0,re=Number(c.re)||0,buyBounty=Number(c.bBuy)||0,reBounty=Number(c.bRe)||0,stack=Number(c.stack)||0;
   const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
   put('setup-buy',E(buy));put('setup-rebuy',E(re));put('setup-stack',N(stack));
-  put('setup-levels',String(blinds.length));put('setup-breaks',String(breaks.length));
+  put('setup-levels',String(blinds.length));put('setup-levels-preview',String(blinds.length));put('setup-breaks',String(breaks.length));
   put('setup-bounty',E(buyBounty)+' per entry · '+E(reBounty)+' per rebuy');
-  const first=levels.find(x=>/^\\d+\\s*\\/\\s*\\d+/.test(x))||'Not configured';
-  put('setup-first-blinds',first.replace(/\\s+\\d+$/,''));
+  const first=levels.find(x=>/^\d+\s*\/\s*\d+/.test(x))||'Not configured';
+  put('setup-first-blinds',first.replace(/\s+\d+$/,''));
   put('setup-rebuys',c.reUnl?'Unlimited':(c.maxRe+' max'));
   put('setup-summary',E(buy)+' entry · '+(c.reUnl?'unlimited':c.maxRe+' max')+' rebuys · '+N(stack)+' starting chips');
 }
@@ -380,7 +380,7 @@ function setUI(d){
     <aside class="setup-preview">
       <div class="setup-preview-top"><span>LIVE PREVIEW</span><span class="setup-preview-icon">♣</span></div>
       <div class="setup-preview-main"><small>ENTRY FEE</small><strong id="setup-buy">${E(c.buy)}</strong><div id="setup-summary">${E(c.buy)} entry · ${unl?'unlimited':c.maxRe+' max'} rebuys · ${N(c.stack)} starting chips</div></div>
-      <div class="setup-preview-grid"><div><small>Starting stack</small><b id="setup-stack">${N(c.stack)}</b></div><div><small>Rebuy limit</small><b id="setup-rebuys">${unl?'Unlimited':c.maxRe+' max'}</b></div><div><small>Blind levels</small><b id="setup-levels-preview">${c.struct.split('\\n').filter(x=>/^\\s*\\d+\\s*\\//.test(x)).length}</b></div><div><small>Rebuy cost</small><b id="setup-rebuy">${E(c.re)}</b></div></div>
+      <div class="setup-preview-grid"><div><small>Starting stack</small><b id="setup-stack">${N(c.stack)}</b></div><div><small>Rebuy limit</small><b id="setup-rebuys">${unl?'Unlimited':c.maxRe+' max'}</b></div><div><small>Blind levels</small><b id="setup-levels-preview">${c.struct.split('\n').filter(x=>/^\s*\d+\s*\//.test(x)).length}</b></div><div><small>Rebuy cost</small><b id="setup-rebuy">${E(c.re)}</b></div></div>
       <div class="setup-preview-foot"><span>Designed for your league</span><span>♠ ♥ ♦ ♣</span></div>
     </aside>
   </div>
