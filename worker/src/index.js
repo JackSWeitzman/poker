@@ -30,23 +30,31 @@ export default {
         return json({ ok: true, service: "poker-tournament-api" }, 200, origin, allowedOrigin);
       }
 
-      const authError = authenticate(request, env);
-      if (authError) return json({ error: authError }, 401, origin, allowedOrigin);
-
       if (path === "/submit" && request.method === "POST") {
+        const challengeError = await verifyTurnstile(request, env);
+        if (challengeError) return json({ error: challengeError }, 403, origin, allowedOrigin);
         return await submitTournament(request, env, origin, allowedOrigin);
+      }
+
+      if (
+        (path === "/pending" && request.method === "GET") ||
+        (/^\\/approve\\/\\d+$/.test(path) && request.method === "POST") ||
+        (/^\\/reject\\/\\d+$/.test(path) && request.method === "POST")
+      ) {
+        const authError = await authenticateAdmin(request, env);
+        if (authError) return json({ error: authError }, 401, origin, allowedOrigin);
       }
 
       if (path === "/pending" && request.method === "GET") {
         return await listPending(env, origin, allowedOrigin);
       }
 
-      const approveMatch = path.match(/^\/approve\/(\d+)$/);
+      const approveMatch = path.match(/^\\/approve\\/(\\d+)$/);
       if (approveMatch && request.method === "POST") {
         return await approveSubmission(Number(approveMatch[1]), env, origin, allowedOrigin);
       }
 
-      const rejectMatch = path.match(/^\/reject\/(\d+)$/);
+      const rejectMatch = path.match(/^\\/reject\\/(\\d+)$/);
       if (rejectMatch && request.method === "POST") {
         return await rejectSubmission(Number(rejectMatch[1]), env, origin, allowedOrigin);
       }
