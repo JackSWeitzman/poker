@@ -17,6 +17,10 @@ th{color:var(--mut);font-size:13px;font-weight:400}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .pos{color:#6fe3a0}.neg{color:#ff8b82}.mut{color:var(--mut)}.sm{font-size:13px}
 .player-link{color:inherit;text-decoration:none;border-bottom:1px dotted #86b39e}.player-link:hover{color:var(--gold);border-bottom-color:var(--gold)}
+.lb-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.lb-head select{background:#05241a;color:var(--tx);border:1px solid var(--line);border-radius:7px;padding:8px 10px;font:inherit;min-width:190px}
+.lb-desc{color:var(--mut);font-size:13px;margin:0 0 10px}
+.lb-rank{color:var(--gold);font-weight:700}
 tr.dim td{opacity:.45}
 details{border-bottom:1px solid #14543d;padding:6px 0}summary{cursor:pointer}
 .sum{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0;font-size:14px}.sum b{color:var(--gold)}
@@ -43,12 +47,28 @@ function build(D){
       const aw=(N.awards||[]).filter(a=>id(a.player)===id(p.name)).reduce((s,a)=>s+(+a.points||0),0),pp=placePts(p.place,n),he=p.hardElims||0,pts=pp+he+1+aw;
       return{...p,name:id(p.name),pp,he,aw,pts}});
     games.push({...N,rows,id});
-    for(const r of rows){const s=P[r.name]=P[r.name]||{name:r.name,games:0,pts:0,net:0,wins:0,he:0};s.games++;s.pts+=r.pts;s.net+=r.net;s.he+=r.he;if(r.place===1)s.wins++}
+    for(const r of rows){const s=P[r.name]=P[r.name]||{name:r.name,games:0,pts:0,net:0,wins:0,podiums:0,he:0,paid:0,rebuys:0,elims:0,form:[]};
+      s.games++;s.pts+=r.pts;s.net+=Number(r.net)||0;s.he+=Number(r.he)||0;s.paid+=Number(r.paid)||0;s.rebuys+=Number(r.rebuys)||0;s.elims+=Number(r.elims)||0;
+      s.form.push({date:N.date||'',points:r.pts,net:Number(r.net)||0});
+      if(r.place===1)s.wins++;if(r.place<=3)s.podiums++}
   }
   const S=D.settings||{},need=Math.max(S.minGames||S.minNights||3,Math.ceil((S.minShare||.5)*games.length));
-  const all=Object.values(P).map(p=>({...p,ppg:p.pts/p.games,q:p.games>=need}));
+  const all=Object.values(P).map(p=>({...p,ppg:p.pts/p.games,roi:p.paid?p.net/p.paid*100:0,winRate:p.wins/p.games*100,podiumRate:p.podiums/p.games*100,recentPpg:p.form.slice(-5).reduce((a,g)=>a+g.points,0)/Math.max(1,p.form.slice(-5).length),recentNet:p.form.slice(-5).reduce((a,g)=>a+g.net,0),q:p.games>=need}));
   all.sort((a,b)=>b.q-a.q||(b.q?b.ppg-a.ppg:b.pts-a.pts));
   return{all,games,need}
+}
+function leaderboardRows(all,mode){
+ const defs={
+  points:{label:'Points per game',desc:'The existing league scoring system. Minimum qualifying games apply.',show:p=>f(p.ppg),sort:(a,b)=>b.ppg-a.ppg},
+  profit:{label:'Career profit',desc:'Total recorded net profit/loss across all tournaments. Minimum qualifying games apply.',show:p=>sg(p.net),sort:(a,b)=>b.net-a.net},
+  roi:{label:'Return on investment',desc:'Career profit/loss divided by total buy-ins. Minimum qualifying games apply.',show:p=>(p.roi>=0?'+':'')+p.roi.toFixed(1)+'%',sort:(a,b)=>b.roi-a.roi},
+  wins:{label:'Most wins',desc:'Career tournament victories, with win rate as the tiebreaker.',show:p=>p.wins+' wins · '+p.winRate.toFixed(1)+'%',sort:(a,b)=>b.wins-a.wins||b.winRate-a.winRate},
+  podiums:{label:'Most podiums',desc:'Career top-three finishes, with podium rate as the tiebreaker.',show:p=>p.podiums+' podiums · '+p.podiumRate.toFixed(1)+'%',sort:(a,b)=>b.podiums-a.podiums||b.podiumRate-a.podiumRate},
+  participation:{label:'Most active',desc:'Total tournaments played, followed by total money entered.',show:p=>p.games+' games · '+m(p.paid)+' buy-ins',sort:(a,b)=>b.games-a.games||b.paid-a.paid},
+  recent:{label:'Recent form (last 5)',desc:'Average league points per game across each player’s last five tournaments.',show:p=>p.recentPpg.toFixed(2)+' pts/game · '+sg(p.recentNet)+' net',sort:(a,b)=>b.recentPpg-a.recentPpg}
+ };
+ const d=defs[mode]||defs.points;
+ return{d,rows:all.slice().sort((a,b)=>a.q!==b.q?(a.q?-1:1):d.sort(a,b))};
 }
 function timeline(G){
   const ev=G.events||[];if(!ev.length)return'';
@@ -73,7 +93,14 @@ fetch('league.json',{cache:'no-cache'}).then(r=>r.json()).then(D=>{
   const{all,games,need}=build(D);
   if(!games.length){$('#app').innerHTML='<div class="panel"><h2>No games yet</h2><p class="mut">Finish a tournament, use Settle up → Export for league, and paste the result into the "games" list in league.json.</p></div>';return}
   let r=0;
-  $('#app').innerHTML=`<div class="panel"><h2>Standings</h2><div class="scroll"><table><tr><th>#</th><th>Player</th><th class="n">Pts/game</th><th class="n">Points</th><th class="n">Games</th><th class="n">Wins</th><th class="n" title="Eliminations after rebuys closed; shared knockouts are split">Hard Elims</th><th class="n">PNL</th></tr>${all.map(p=>`<tr class="${p.q?'':'dim'}"><td>${p.q?++r:'–'}</td><td><b>${playerLink(p.name)}</b></td><td class="n">${f(p.ppg)}</td><td class="n">${f(p.pts)}</td><td class="n">${p.games}</td><td class="n">${p.wins}</td><td class="n">${f(p.he)}</td><td class="n ${p.net>=0?'pos':'neg'}">${sg(p.net)}</td></tr>`).join('')}</table></div><p class="mut sm">Ranked by points per game. Play at least ${need} game${need==1?'':'s'} to qualify; greyed-out players have not yet.</p></div>
+  $('#app').innerHTML=`<div class="panel"><div class="lb-head"><h2>Leaderboards</h2><select id="leaderboard-mode" aria-label="Choose leaderboard"><option value="points">Points per game</option><option value="profit">Career profit</option><option value="roi">Return on investment</option><option value="wins">Most wins</option><option value="podiums">Most podiums</option><option value="participation">Most active</option><option value="recent">Recent form (last 5)</option></select></div><p class="lb-desc" id="leaderboard-desc"></p><div class="scroll"><table><thead><tr><th>#</th><th>Player</th><th class="n">Games</th><th class="n" id="leaderboard-value-heading">Points/game</th></tr></thead><tbody id="leaderboard-body"></tbody></table></div><p class="mut sm">Players below the minimum game requirement are shown separately in grey. The requirement follows the league settings.</p></div><div class="panel"><h2>Overall standings</h2><div class="scroll"><table><tr><th>#</th><th>Player</th><th class="n">Pts/game</th><th class="n">Points</th><th class="n">Games</th><th class="n">Wins</th><th class="n" title="Eliminations after rebuys closed; shared knockouts are split">Hard Elims</th><th class="n">PNL</th></tr>${all.map(p=>`<tr class="${p.q?'':'dim'}"><td>${p.q?++r:'–'}</td><td><b>${playerLink(p.name)}</b></td><td class="n">${f(p.ppg)}</td><td class="n">${f(p.pts)}</td><td class="n">${p.games}</td><td class="n">${p.wins}</td><td class="n">${f(p.he)}</td><td class="n ${p.net>=0?'pos':'neg'}">${sg(p.net)}</td></tr>`).join('')}</table></div><p class="mut sm">Ranked by points per game. Play at least ${need} game${need==1?'':'s'} to qualify; greyed-out players have not yet.</p></div>
 <div class="panel"><h2>Games</h2>${games.slice().reverse().map(G=>`<details><summary>${esc(G.date)} <span class="mut">· ${esc(G.preset||'')} · ${G.rows.length} players · won by ${playerLink((G.rows.find(x=>x.place===1)||{}).name||'?')}</span></summary>${gameHTML(G)}</details>`).join('')}</div>`
+  const mode=$('#leaderboard-mode'),desc=$('#leaderboard-desc'),body=$('#leaderboard-body'),heading=$('#leaderboard-value-heading');
+  function paintLeaderboard(){
+    const{d,rows}=leaderboardRows(all,mode.value);
+    desc.textContent=d.desc;heading.textContent=d.label;
+    body.innerHTML=rows.map((p,i)=>`<tr class="${p.q?'':'dim'}"><td class="lb-rank">${p.q?i+1:'–'}</td><td><b>${playerLink(p.name)}</b></td><td class="n">${p.games}</td><td class="n">${d.show(p)}</td></tr>`).join('');
+  }
+  mode.addEventListener('change',paintLeaderboard);paintLeaderboard();
 }).catch(e=>{$('#app').innerHTML='<div class="panel"><p class="neg">Could not load league.json. This page needs to be served from GitHub Pages or a local server, not opened as a file.</p></div>'});
 </script></body></html>
