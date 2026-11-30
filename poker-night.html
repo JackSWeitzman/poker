@@ -150,7 +150,7 @@ function initTurnstile(){
   if(!turnstileScriptLoading&&!document.getElementById('cloudflare-turnstile')){
     turnstileScriptLoading=true;
     const script=document.createElement('script');script.id='cloudflare-turnstile';script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?onload=pokerTurnstileOnload&render=explicit';script.async=true;script.defer=true;
-    script.onerror=function(){turnstileScriptLoading=false;if(status)status.textContent='Could not load the security check. You can still copy the JSON export.';};
+    script.onerror=function(){turnstileScriptLoading=false;script.remove();if(status)status.textContent='Could not load the security check. You can still copy the JSON export.';};
     document.head.appendChild(script);
   }
 }
