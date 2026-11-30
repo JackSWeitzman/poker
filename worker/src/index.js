@@ -427,6 +427,7 @@ async function github(env, path, options = {}) {
     ...options,
     headers: {
       Accept: "application/vnd.github+json",
+      "User-Agent": "poker-tournament-api",
       Authorization: `Bearer ${env.GITHUB_TOKEN}`,
       "X-GitHub-Api-Version": "2022-11-28",
       "Content-Type": "application/json",
