@@ -128,7 +128,7 @@ const $=s=>document.querySelector(s),KEY='pokernight_v1',SLAVE=location.hash==='
  * Configure these two public values after deploying the Worker and creating
  * a Turnstile widget. Never put a secret or GitHub token in this file.
  */
-const SUBMISSION_API_URL='',TURNSTILE_SITE_KEY='';
+const SUBMISSION_API_URL='https://poker-tournament-api.jacksweitzman-poker.workers.dev',TURNSTILE_SITE_KEY='0x4AAAAAAGZEjg_DBVJV4Zrb';
 let turnstileWidgetId=null,turnstileToken='',turnstileScriptLoading=false,submissionBusy=false;
 function turnstileReady(){
   const target=$('#turnstile-widget');
