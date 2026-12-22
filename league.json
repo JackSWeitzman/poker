@@ -2575,6 +2575,500 @@
           "hard": true
         }
       ]
+    },
+    {
+      "date": "2026-12-22",
+      "preset": "Hurleys Style",
+      "players": [
+        {
+          "name": "Daithi",
+          "place": 1,
+          "rebuys": 0,
+          "paid": 15,
+          "prize": 100,
+          "bounties": 0,
+          "net": 85,
+          "elims": 8,
+          "preElims": 2,
+          "postElims": 6,
+          "hardElims": 6
+        },
+        {
+          "name": "William",
+          "place": 2,
+          "rebuys": 0,
+          "paid": 15,
+          "prize": 50,
+          "bounties": 0,
+          "net": 35,
+          "elims": 0,
+          "preElims": 0,
+          "postElims": 0,
+          "hardElims": 0
+        },
+        {
+          "name": "Oisin",
+          "place": 3,
+          "rebuys": 0,
+          "paid": 15,
+          "prize": 30,
+          "bounties": 0,
+          "net": 15,
+          "elims": 4,
+          "preElims": 3,
+          "postElims": 1,
+          "hardElims": 1
+        },
+        {
+          "name": "Cian",
+          "place": 4,
+          "rebuys": 2,
+          "paid": 30,
+          "prize": 0,
+          "bounties": 0,
+          "net": -30,
+          "elims": 1,
+          "preElims": 0,
+          "postElims": 1,
+          "hardElims": 1
+        },
+        {
+          "name": "Jack",
+          "place": 5,
+          "rebuys": 2,
+          "paid": 30,
+          "prize": 0,
+          "bounties": 0,
+          "net": -30,
+          "elims": 0,
+          "preElims": 0,
+          "postElims": 0,
+          "hardElims": 0
+        },
+        {
+          "name": "Patrick",
+          "place": 6,
+          "rebuys": 1,
+          "paid": 22.5,
+          "prize": 0,
+          "bounties": 0,
+          "net": -22.5,
+          "elims": 0,
+          "preElims": 0,
+          "postElims": 0,
+          "hardElims": 0
+        },
+        {
+          "name": "Ruairc",
+          "place": 7,
+          "rebuys": 0,
+          "paid": 15,
+          "prize": 0,
+          "bounties": 0,
+          "net": -15,
+          "elims": 0,
+          "preElims": 0,
+          "postElims": 0,
+          "hardElims": 0
+        },
+        {
+          "name": "Dwalsh",
+          "place": 8,
+          "rebuys": 1,
+          "paid": 22.5,
+          "prize": 0,
+          "bounties": 0,
+          "net": -22.5,
+          "elims": 1,
+          "preElims": 1,
+          "postElims": 0,
+          "hardElims": 0
+        },
+        {
+          "name": "Nurley",
+          "place": 9,
+          "rebuys": 0,
+          "paid": 15,
+          "prize": 0,
+          "bounties": 0,
+          "net": -15,
+          "elims": 1,
+          "preElims": 1,
+          "postElims": 0,
+          "hardElims": 0
+        }
+      ],
+      "awards": [],
+      "startedAt": "2026-12-22T17:23:00.971Z",
+      "endedAt": "2026-12-22T20:07:03.161Z",
+      "durationMin": 164,
+      "entries": 15,
+      "prizePool": 180,
+      "payoutSchedule": [
+        100,
+        50,
+        30
+      ],
+      "deal": null,
+      "bountyPool": 0,
+      "bountyEnvelopes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "settings": {
+        "buy": 15,
+        "re": 7.5,
+        "bBuy": 0,
+        "bRe": 0,
+        "min": 10,
+        "stack": 20000,
+        "maxRe": 1,
+        "reUnl": true,
+        "payouts": [
+          100,
+          50,
+          30
+        ]
+      },
+      "structure": [
+        "100/200",
+        "200/400",
+        "300/600",
+        "400/800",
+        "Break",
+        "500/1000",
+        "1000/2000",
+        "2000/4000",
+        "3000/6000",
+        "4000/8000",
+        "5000/10000",
+        "10000/20000",
+        "15000/30000",
+        "20000/40000",
+        "30000/60000",
+        "40000/80000",
+        "50000/100000"
+      ],
+      "events": [
+        {
+          "type": "join",
+          "at": 1797960132487,
+          "lvl": 1,
+          "blinds": "100/200",
+          "p": "Daithi"
+        },
+        {
+          "type": "join",
+          "at": 1797960135246,
+          "lvl": 1,
+          "blinds": "100/200",
+          "p": "Darragh"
+        },
+        {
+          "type": "join",
+          "at": 1797960142768,
+          "lvl": 1,
+          "blinds": "100/200",
+          "p": "Dwalsh"
+        },
+        {
+          "type": "join",
+          "at": 1797960144930,
+          "lvl": 1,
+          "blinds": "100/200",
+          "p": "Jack"
+        },
+        {
+          "type": "join",
+          "at": 1797960146677,
+          "lvl": 1,
+          "blinds": "100/200",
+          "p": "Nick"
+        },
+        {
+          "type": "join",
+          "at": 1797960148592,
+          "lvl": 1,
+          "blinds": "100/200",
+          "p": "Oisin"
+        },
+        {
+          "type": "join",
+          "at": 1797960150888,
+          "lvl": 1,
+          "blinds": "100/200",
+          "p": "Cian"
+        },
+        {
+          "type": "join",
+          "at": 1797960165431,
+          "lvl": 1,
+          "blinds": "100/200",
+          "p": "Nurley"
+        },
+        {
+          "type": "join",
+          "at": 1797960443704,
+          "lvl": 1,
+          "blinds": "100/200",
+          "p": "William"
+        },
+        {
+          "type": "bust",
+          "at": 1797960794911,
+          "lvl": 1,
+          "blinds": "100/200",
+          "p": "Cian",
+          "by": [
+            "Dwalsh"
+          ],
+          "hard": false
+        },
+        {
+          "type": "rebuy",
+          "at": 1797960796075,
+          "lvl": 1,
+          "blinds": "100/200",
+          "p": "Cian",
+          "n": 1
+        },
+        {
+          "type": "join",
+          "at": 1797960934874,
+          "lvl": 1,
+          "blinds": "100/200",
+          "p": "Cian"
+        },
+        {
+          "type": "bust",
+          "at": 1797960950135,
+          "lvl": 1,
+          "blinds": "100/200",
+          "p": "Cian",
+          "by": [
+            "Nurley"
+          ],
+          "hard": false
+        },
+        {
+          "type": "rebuy",
+          "at": 1797960951562,
+          "lvl": 1,
+          "blinds": "100/200",
+          "p": "Cian",
+          "n": 1
+        },
+        {
+          "type": "join",
+          "at": 1797961011838,
+          "lvl": 1,
+          "blinds": "100/200",
+          "p": "Patrick"
+        },
+        {
+          "type": "bust",
+          "at": 1797962289034,
+          "lvl": 3,
+          "blinds": "300/600",
+          "p": "Jack",
+          "by": [
+            "Daithi"
+          ],
+          "hard": false
+        },
+        {
+          "type": "rebuy",
+          "at": 1797962290398,
+          "lvl": 3,
+          "blinds": "300/600",
+          "p": "Jack",
+          "n": 1
+        },
+        {
+          "type": "bust",
+          "at": 1797963635474,
+          "lvl": 4,
+          "blinds": "400/800",
+          "p": "Jack",
+          "by": [
+            "Daithi"
+          ],
+          "hard": false
+        },
+        {
+          "type": "rebuy",
+          "at": 1797963636321,
+          "lvl": 4,
+          "blinds": "400/800",
+          "p": "Jack",
+          "n": 2
+        },
+        {
+          "type": "bust",
+          "at": 1797964181504,
+          "lvl": null,
+          "blinds": "break",
+          "p": "Patrick",
+          "by": [
+            "Oisin"
+          ],
+          "hard": false
+        },
+        {
+          "type": "rebuy",
+          "at": 1797964182217,
+          "lvl": null,
+          "blinds": "break",
+          "p": "Patrick",
+          "n": 1
+        },
+        {
+          "type": "bust",
+          "at": 1797964186408,
+          "lvl": null,
+          "blinds": "break",
+          "p": "Dwalsh",
+          "by": [
+            "Oisin"
+          ],
+          "hard": false
+        },
+        {
+          "type": "rebuy",
+          "at": 1797964187331,
+          "lvl": null,
+          "blinds": "break",
+          "p": "Dwalsh",
+          "n": 1
+        },
+        {
+          "type": "join",
+          "at": 1797964266870,
+          "lvl": null,
+          "blinds": "break",
+          "p": "Ruairc"
+        },
+        {
+          "type": "bust",
+          "at": 1797964287969,
+          "lvl": null,
+          "blinds": "break",
+          "p": "Cian",
+          "by": [
+            "Oisin"
+          ],
+          "hard": false
+        },
+        {
+          "type": "rebuy",
+          "at": 1797964288767,
+          "lvl": null,
+          "blinds": "break",
+          "p": "Cian",
+          "n": 2
+        },
+        {
+          "type": "rebuysClosed",
+          "at": 1797964656066,
+          "lvl": 5,
+          "blinds": "500/1000",
+          "bounties": 8
+        },
+        {
+          "type": "bust",
+          "at": 1797965241040,
+          "lvl": 5,
+          "blinds": "500/1000",
+          "p": "Nurley",
+          "by": [
+            "Oisin"
+          ],
+          "hard": true
+        },
+        {
+          "type": "bust",
+          "at": 1797965505882,
+          "lvl": 5,
+          "blinds": "500/1000",
+          "p": "Dwalsh",
+          "by": [
+            "Daithi"
+          ],
+          "hard": true
+        },
+        {
+          "type": "bust",
+          "at": 1797965614764,
+          "lvl": 6,
+          "blinds": "1000/2000",
+          "p": "Ruairc",
+          "by": [
+            "Daithi"
+          ],
+          "hard": true
+        },
+        {
+          "type": "bust",
+          "at": 1797966110282,
+          "lvl": 6,
+          "blinds": "1000/2000",
+          "p": "Patrick",
+          "by": [
+            "Daithi"
+          ],
+          "hard": true
+        },
+        {
+          "type": "bust",
+          "at": 1797966772259,
+          "lvl": 7,
+          "blinds": "2000/4000",
+          "p": "Jack",
+          "by": [
+            "Cian"
+          ],
+          "hard": true
+        },
+        {
+          "type": "bust",
+          "at": 1797967716187,
+          "lvl": 8,
+          "blinds": "3000/6000",
+          "p": "Cian",
+          "by": [
+            "Daithi"
+          ],
+          "hard": true
+        },
+        {
+          "type": "bust",
+          "at": 1797969822064,
+          "lvl": 11,
+          "blinds": "10000/20000",
+          "p": "Oisin",
+          "by": [
+            "Daithi"
+          ],
+          "hard": true
+        },
+        {
+          "type": "bust",
+          "at": 1797970023160,
+          "lvl": 12,
+          "blinds": "15000/30000",
+          "p": "William",
+          "by": [
+            "Daithi"
+          ],
+          "hard": true
+        }
+      ]
     }
   ]
 }
