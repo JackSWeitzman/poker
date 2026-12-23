@@ -3105,13 +3105,13 @@
           "place": 3,
           "rebuys": 0,
           "paid": 15,
-          "prize": 25.2,
-          "bounties": 0,
-          "net": 10.2,
-          "elims": 2,
+          "prize": 15,
+          "bounties": 10,
+          "net": 10,
+          "elims": 3,
           "preElims": 2,
-          "postElims": 0,
-          "hardElims": 0
+          "postElims": 1,
+          "hardElims": 1
         },
         {
           "name": "Darragh",
