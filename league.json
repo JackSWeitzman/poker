@@ -2640,10 +2640,10 @@
           "prize": 0,
           "bounties": 0,
           "net": -30,
-          "elims": 0,
-          "preElims": 0,
-          "postElims": 0,
-          "hardElims": 0
+          "elims": 2,
+          "preElims": 1,
+          "postElims": 1,
+          "hardElims": 1
         },
         {
           "name": "Patrick",
