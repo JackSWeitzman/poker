@@ -3069,6 +3069,501 @@
           "hard": true
         }
       ]
+    },
+    {
+      "date": "2026-12-23",
+      "preset": "Hurleys Style",
+      "players": [
+        {
+          "name": "Daithi",
+          "place": 1,
+          "rebuys": 3,
+          "paid": 37.5,
+          "prize": 65,
+          "bounties": 17.4,
+          "net": 44.9,
+          "elims": 3,
+          "preElims": 1,
+          "postElims": 2,
+          "hardElims": 2
+        },
+        {
+          "name": "Nurley",
+          "place": 2,
+          "rebuys": 0,
+          "paid": 15,
+          "prize": 30,
+          "bounties": 20,
+          "net": 35,
+          "elims": 2,
+          "preElims": 0,
+          "postElims": 2,
+          "hardElims": 2
+        },
+        {
+          "name": "Jack",
+          "place": 3,
+          "rebuys": 0,
+          "paid": 15,
+          "prize": 25.2,
+          "bounties": 0,
+          "net": 10.2,
+          "elims": 2,
+          "preElims": 2,
+          "postElims": 0,
+          "hardElims": 0
+        },
+        {
+          "name": "Darragh",
+          "place": 4,
+          "rebuys": 0,
+          "paid": 15,
+          "prize": 0,
+          "bounties": 7.4,
+          "net": -7.6,
+          "elims": 3,
+          "preElims": 1,
+          "postElims": 2,
+          "hardElims": 2
+        },
+        {
+          "name": "William",
+          "place": 5,
+          "rebuys": 0,
+          "paid": 15,
+          "prize": 0,
+          "bounties": 0,
+          "net": -15,
+          "elims": 2,
+          "preElims": 2,
+          "postElims": 0,
+          "hardElims": 0
+        },
+        {
+          "name": "Cian",
+          "place": 6,
+          "rebuys": 3,
+          "paid": 37.5,
+          "prize": 0,
+          "bounties": 0,
+          "net": -37.5,
+          "elims": 0,
+          "preElims": 0,
+          "postElims": 0,
+          "hardElims": 0
+        },
+        {
+          "name": "Ruairc",
+          "place": 7,
+          "rebuys": 0,
+          "paid": 15,
+          "prize": 0,
+          "bounties": 0,
+          "net": -15,
+          "elims": 1,
+          "preElims": 1,
+          "postElims": 0,
+          "hardElims": 0
+        },
+        {
+          "name": "Patrick",
+          "place": 8,
+          "rebuys": 0,
+          "paid": 15,
+          "prize": 0,
+          "bounties": 0,
+          "net": -15,
+          "elims": 0,
+          "preElims": 0,
+          "postElims": 0,
+          "hardElims": 0
+        }
+      ],
+      "awards": [],
+      "startedAt": "2026-12-22T21:57:48.015Z",
+      "endedAt": "2026-12-23T01:20:57.461Z",
+      "durationMin": 203,
+      "entries": 14,
+      "prizePool": 120.2,
+      "payoutSchedule": [
+        65,
+        30,
+        25.2
+      ],
+      "deal": null,
+      "bountyPool": 44.8,
+      "bountyEnvelopes": [
+        16,
+        10,
+        7.4,
+        7.4,
+        4,
+        0
+      ],
+      "settings": {
+        "buy": 15,
+        "re": 7.5,
+        "bBuy": 5,
+        "bRe": 0.8,
+        "min": 12,
+        "stack": 30000,
+        "maxRe": 1,
+        "reUnl": true,
+        "payouts": [
+          65,
+          30,
+          25.2
+        ]
+      },
+      "structure": [
+        "100/200",
+        "200/400",
+        "300/600",
+        "400/800",
+        "Break",
+        "500/1000",
+        "1000/2000",
+        "1500/3000",
+        "2000/4000",
+        "2500/5000",
+        "3000/6000",
+        "4000/8000",
+        "5000/10000",
+        "10000/20000",
+        "15000/30000",
+        "20000/40000",
+        "30000/60000",
+        "40000/80000",
+        "50000/100000"
+      ],
+      "events": [
+        {
+          "type": "join",
+          "at": 1797976682296,
+          "lvl": 2,
+          "blinds": "200/400",
+          "p": "Jack"
+        },
+        {
+          "type": "join",
+          "at": 1797976684308,
+          "lvl": 2,
+          "blinds": "200/400",
+          "p": "Ruairc"
+        },
+        {
+          "type": "join",
+          "at": 1797976705773,
+          "lvl": 2,
+          "blinds": "200/400",
+          "p": "Nurley"
+        },
+        {
+          "type": "join",
+          "at": 1797976711115,
+          "lvl": 2,
+          "blinds": "200/400",
+          "p": "William"
+        },
+        {
+          "type": "join",
+          "at": 1797976714312,
+          "lvl": 2,
+          "blinds": "200/400",
+          "p": "Cian"
+        },
+        {
+          "type": "join",
+          "at": 1797976717273,
+          "lvl": 2,
+          "blinds": "200/400",
+          "p": "Darragh"
+        },
+        {
+          "type": "join",
+          "at": 1797976727790,
+          "lvl": 2,
+          "blinds": "200/400",
+          "p": "Daithi"
+        },
+        {
+          "type": "join",
+          "at": 1797976730637,
+          "lvl": 2,
+          "blinds": "200/400",
+          "p": "Patrick"
+        },
+        {
+          "type": "bust",
+          "at": 1797976741763,
+          "lvl": 2,
+          "blinds": "200/400",
+          "p": "Cian",
+          "by": [
+            "William"
+          ],
+          "hard": false
+        },
+        {
+          "type": "bust",
+          "at": 1797976744978,
+          "lvl": 2,
+          "blinds": "200/400",
+          "p": "Patrick",
+          "by": [
+            "William"
+          ],
+          "hard": false
+        },
+        {
+          "type": "rebuy",
+          "at": 1797976746208,
+          "lvl": 2,
+          "blinds": "200/400",
+          "p": "Cian",
+          "n": 1
+        },
+        {
+          "type": "bust",
+          "at": 1797977207287,
+          "lvl": 2,
+          "blinds": "200/400",
+          "p": "Daithi",
+          "by": [
+            "Darragh"
+          ],
+          "hard": false
+        },
+        {
+          "type": "rebuy",
+          "at": 1797977208967,
+          "lvl": 2,
+          "blinds": "200/400",
+          "p": "Daithi",
+          "n": 1
+        },
+        {
+          "type": "bust",
+          "at": 1797978368297,
+          "lvl": 3,
+          "blinds": "300/600",
+          "p": "Daithi",
+          "by": [
+            "Jack"
+          ],
+          "hard": false
+        },
+        {
+          "type": "rebuy",
+          "at": 1797978369276,
+          "lvl": 3,
+          "blinds": "300/600",
+          "p": "Daithi",
+          "n": 2
+        },
+        {
+          "type": "bust",
+          "at": 1797979091687,
+          "lvl": 4,
+          "blinds": "400/800",
+          "p": "Daithi",
+          "by": [
+            "Jack"
+          ],
+          "hard": false
+        },
+        {
+          "type": "rebuy",
+          "at": 1797979092637,
+          "lvl": 4,
+          "blinds": "400/800",
+          "p": "Daithi",
+          "n": 3
+        },
+        {
+          "type": "bust",
+          "at": 1797980163346,
+          "lvl": null,
+          "blinds": "break",
+          "p": "Cian",
+          "by": [
+            "Ruairc"
+          ],
+          "hard": false
+        },
+        {
+          "type": "rebuy",
+          "at": 1797980164627,
+          "lvl": null,
+          "blinds": "break",
+          "p": "Cian",
+          "n": 2
+        },
+        {
+          "type": "bust",
+          "at": 1797981088243,
+          "lvl": null,
+          "blinds": "break",
+          "p": "Cian",
+          "by": [
+            "Daithi"
+          ],
+          "hard": false
+        },
+        {
+          "type": "rebuy",
+          "at": 1797981089922,
+          "lvl": null,
+          "blinds": "break",
+          "p": "Cian",
+          "n": 3
+        },
+        {
+          "type": "rebuysClosed",
+          "at": 1797981326622,
+          "lvl": null,
+          "blinds": "break",
+          "bounties": 6
+        },
+        {
+          "type": "bust",
+          "at": 1797984089252,
+          "lvl": 8,
+          "blinds": "2000/4000",
+          "p": "Ruairc",
+          "by": [
+            "Daithi"
+          ],
+          "hard": true
+        },
+        {
+          "type": "bounty",
+          "at": 1797984093896,
+          "lvl": 8,
+          "blinds": "2000/4000",
+          "by": [
+            "Daithi"
+          ],
+          "victim": "Ruairc",
+          "v": 7.4,
+          "split": 1
+        },
+        {
+          "type": "bust",
+          "at": 1797984623143,
+          "lvl": 8,
+          "blinds": "2000/4000",
+          "p": "Cian",
+          "by": [
+            "Darragh"
+          ],
+          "hard": true
+        },
+        {
+          "type": "bounty",
+          "at": 1797984629981,
+          "lvl": 8,
+          "blinds": "2000/4000",
+          "by": [
+            "Darragh"
+          ],
+          "victim": "Cian",
+          "v": 0,
+          "split": 1
+        },
+        {
+          "type": "bust",
+          "at": 1797985138284,
+          "lvl": 9,
+          "blinds": "2500/5000",
+          "p": "William",
+          "by": [
+            "Darragh"
+          ],
+          "hard": true
+        },
+        {
+          "type": "bounty",
+          "at": 1797985141878,
+          "lvl": 9,
+          "blinds": "2500/5000",
+          "by": [
+            "Darragh"
+          ],
+          "victim": "William",
+          "v": 7.4,
+          "split": 1
+        },
+        {
+          "type": "bust",
+          "at": 1797987644522,
+          "lvl": 12,
+          "blinds": "5000/10000",
+          "p": "Darragh",
+          "by": [
+            "Nurley"
+          ],
+          "hard": true
+        },
+        {
+          "type": "bounty",
+          "at": 1797987652212,
+          "lvl": 12,
+          "blinds": "5000/10000",
+          "by": [
+            "Nurley"
+          ],
+          "victim": "Darragh",
+          "v": 4,
+          "split": 1
+        },
+        {
+          "type": "bust",
+          "at": 1797987991164,
+          "lvl": 12,
+          "blinds": "5000/10000",
+          "p": "Jack",
+          "by": [
+            "Nurley"
+          ],
+          "hard": true
+        },
+        {
+          "type": "bounty",
+          "at": 1797987991965,
+          "lvl": 12,
+          "blinds": "5000/10000",
+          "by": [
+            "Nurley"
+          ],
+          "victim": "Jack",
+          "v": 16,
+          "split": 1
+        },
+        {
+          "type": "bust",
+          "at": 1797988857461,
+          "lvl": 13,
+          "blinds": "10000/20000",
+          "p": "Nurley",
+          "by": [
+            "Daithi"
+          ],
+          "hard": true
+        },
+        {
+          "type": "bounty",
+          "at": 1797988887510,
+          "lvl": 13,
+          "blinds": "10000/20000",
+          "by": [
+            "Daithi"
+          ],
+          "victim": "Nurley",
+          "v": 10,
+          "split": 1
+        }
+      ]
     }
   ]
 }
